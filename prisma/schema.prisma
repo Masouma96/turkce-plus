@@ -1,0 +1,75 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String                @id @default(uuid())
+  email         String                @unique
+  name          String?
+  xp            Int                   @default(0)
+  streakDays    Int                   @default(0)
+  preferredLang String                @default("fa")
+  createdAt     DateTime              @default(now())
+  progress      UserLessonProgress[]
+  vocabReviews  UserVocabSRS[]
+}
+
+model Lesson {
+  id           String                @id
+  level        String
+  order        Int
+  titleFa      String
+  titlePrs     String
+  titleTr      String
+  dialogues    Json
+  grammarNotes Json
+  exercises    Json
+  createdAt    DateTime              @default(now())
+  vocabularies Vocabulary[]
+  progress     UserLessonProgress[]
+  @@unique([level, order])
+}
+
+model Vocabulary {
+  id         String        @id @default(uuid())
+  lessonId   String
+  lesson     Lesson        @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  wordTr     String
+  spokenTr   String?
+  meaningFa  String
+  meaningPrs String
+  vowelType  String
+  audioUrl   String
+  reviews    UserVocabSRS[]
+}
+
+model UserLessonProgress {
+  id          String   @id @default(uuid())
+  userId      String
+  lessonId    String
+  isCompleted Boolean  @default(false)
+  score       Int      @default(0)
+  completedAt DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson      Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  @@unique([userId, lessonId])
+}
+
+model UserVocabSRS {
+  id              String     @id @default(uuid())
+  userId          String
+  vocabId         String
+  repetitionCount Int        @default(0)
+  intervalDays    Int        @default(0)
+  easeFactor      Float      @default(2.5)
+  nextReviewDate  DateTime   @default(now())
+  user            User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vocab           Vocabulary @relation(fields: [vocabId], references: [id], onDelete: Cascade)
+  @@unique([userId, vocabId])
+  @@index([userId, nextReviewDate])
+}
