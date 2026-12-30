@@ -19,7 +19,7 @@ export default async function LearningModulePage({ params }: { params: Promise<{
   ]);
   if (!path) notFound();
 
-  const version = await resolvePathVersion(path.id, user?.id);
+  const version = await resolvePathVersion(path.id, user?.id, undefined, user?.selectedLevel === rawLevel);
   if (!version || version.status === 'DRAFT') notFound();
   const curriculumModule = await prisma.learningModule.findFirst({
     where: { pathVersionId: version.id, slug: moduleSlug },

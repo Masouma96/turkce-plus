@@ -24,13 +24,13 @@ export function calculateRequiredProgress(
   placements: CurriculumPlacementSummary[],
   completedLessonIds: ReadonlySet<string>,
 ): RequiredProgress {
-  const requiredPlacements = placements.filter((placement) => placement.isRequired);
-  const completed = requiredPlacements.filter((placement) => completedLessonIds.has(placement.lessonId)).length;
-  const total = requiredPlacements.length;
+  const requiredLessonIds = new Set(placements.filter((placement) => placement.isRequired).map((placement) => placement.lessonId));
+  const completed = [...requiredLessonIds].filter((lessonId) => completedLessonIds.has(lessonId)).length;
+  const total = requiredLessonIds.size;
   return { completed, total, percent: total ? Math.round((completed / total) * 100) : null };
 }
 
-export async function resolvePathVersion(pathId: string, userId?: string, preferredVersionId?: string) {
+export async function resolvePathVersion(pathId: string, userId?: string, preferredVersionId?: string, assignIfMissing = true) {
   if (userId) {
     const savedProgress = await prisma.userPathProgress.findUnique({
       where: { userId_pathId: { userId, pathId } },
@@ -50,7 +50,7 @@ export async function resolvePathVersion(pathId: string, userId?: string, prefer
     where: { pathId, status: 'PUBLISHED' },
     orderBy: { version: 'desc' },
   });
-  if (!latestPublished || !userId) return latestPublished;
+  if (!latestPublished || !userId || !assignIfMissing) return latestPublished;
 
   const pinnedProgress = await prisma.userPathProgress.upsert({
     where: { userId_pathId: { userId, pathId } },

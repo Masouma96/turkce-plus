@@ -17,10 +17,10 @@ export default async function LearningPathPage({ params }: { params: Promise<{ l
     getCurrentUser(false),
     getAppLanguage(),
   ]);
-  if (!path) notFound();
-
-  const version = await resolvePathVersion(path.id, user?.id);
   const isDari = lang === 'prs';
+  if (!path) return <main dir={isDari ? 'rtl' : 'ltr'} className="min-h-screen bg-[#FAF9F6] px-4 py-10 text-slate-900 sm:px-6"><div className="mx-auto max-w-3xl rounded-3xl border border-amber-200 bg-white p-6 shadow-sm sm:p-9"><p dir="ltr" className="text-sm font-bold text-blue-800">{rawLevel} · {learningLevelCopy[rawLevel][isDari ? 'prs' : 'en']}</p><h1 className="mt-2 text-2xl font-black">{isDari ? 'محتوای این سطح در حال آماده‌سازی است' : 'This level is being prepared'}</h1><p className="mt-3 text-sm leading-6 text-slate-700">{isDari ? 'هنوز مسیر ترکی منتشرشده‌ای برای این سطح نداریم. سطح انتخاب‌شدهٔ شما تغییر نمی‌کند و می‌توانید مسیرهای دیگر را بررسی کنید.' : 'There is no published Turkish path at this level yet. Your selected level stays unchanged; you can explore the other paths.'}</p><Link href="/learning-paths" className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-blue-700 px-4 py-3 text-sm font-bold text-white hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200">{isDari ? 'دیدن همهٔ مسیرها' : 'Explore all paths'}</Link></div></main>;
+
+  const version = await resolvePathVersion(path.id, user?.id, undefined, user?.selectedLevel === rawLevel);
   const modules = version && version.status !== 'DRAFT'
     ? await prisma.learningModule.findMany({
         where: { pathVersionId: version.id },
@@ -31,7 +31,10 @@ export default async function LearningPathPage({ params }: { params: Promise<{ l
             include: {
               placements: {
                 orderBy: { position: 'asc' },
-                include: { lesson: { select: { id: true, order: true, level: true, titleFa: true, titlePrs: true, titleTr: true } } },
+                include: {
+                  lesson: { select: { id: true, order: true, level: true, titleFa: true, titlePrs: true, titleTr: true } },
+                  requires: { select: { prerequisite: { select: { lessonId: true } } } },
+                },
               },
             },
           },
@@ -39,9 +42,11 @@ export default async function LearningPathPage({ params }: { params: Promise<{ l
       })
     : [];
   const placements = modules.flatMap((module) => module.units.flatMap((unit) => unit.placements));
-  const completedIds = await getCompletedLessonIds(user?.id, placements.map(({ lessonId }) => lessonId));
+  const relevantLessonIds = placements.flatMap((placement) => [placement.lessonId, ...placement.requires.map(({ prerequisite }) => prerequisite.lessonId)]);
+  const completedIds = await getCompletedLessonIds(user?.id, relevantLessonIds);
   const pathProgress = calculateRequiredProgress(placements, completedIds);
-  const nextLesson = placements.find(({ lessonId, isRequired }) => isRequired && !completedIds.has(lessonId));
+  const nextLesson = placements.find((placement) => placement.isRequired && !completedIds.has(placement.lessonId)
+    && placement.requires.every(({ prerequisite }) => completedIds.has(prerequisite.lessonId)));
 
   return (
     <main dir={isDari ? 'rtl' : 'ltr'} className="min-h-screen bg-[#FAF9F6] px-4 py-8 text-slate-900 sm:px-6">

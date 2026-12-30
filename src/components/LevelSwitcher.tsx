@@ -52,7 +52,7 @@ export default function LevelSwitcher({ selectedLevel, compact = false }: { sele
           {learningLevels.map((level) => <option key={level} value={level}>{level}</option>)}
         </select>
       </label>
-      <Link href="/placement" className="text-xs font-bold text-blue-700 underline underline-offset-4">{lang === 'prs' ? 'آزمون تعیین سطح' : 'Placement test'}</Link>
+      <Link href="/placement" className="inline-flex min-h-11 items-center rounded-lg px-2 text-xs font-bold text-blue-800 underline underline-offset-4 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200">{lang === 'prs' ? 'آزمون تعیین سطح' : 'Placement test'}</Link>
       {error && <span role="alert" className="basis-full text-xs font-medium text-red-700">{error}</span>}
     </div>
   );

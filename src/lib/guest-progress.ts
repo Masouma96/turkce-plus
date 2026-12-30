@@ -93,6 +93,28 @@ export function getGuestLearningLevel(): LearningLevel | null {
   }
 }
 
+export function getGuestProgressForHomepage(): Pick<GuestProgressPayload, 'completedLessonIds' | 'inProgressLessons' | 'totalXp'> {
+  if (typeof window === 'undefined') return { completedLessonIds: [], inProgressLessons: {}, totalXp: 0 };
+  try {
+    const payload = readPayload(window.localStorage.getItem(storageKey));
+    const completedLessonIds = new Set(payload?.completedLessonIds ?? []);
+    const legacyRaw = window.localStorage.getItem(legacyCompletedKey);
+    if (legacyRaw) {
+      const legacyIds: unknown = JSON.parse(legacyRaw);
+      if (Array.isArray(legacyIds)) {
+        for (const id of legacyIds) if (typeof id === 'string') completedLessonIds.add(id);
+      }
+    }
+    return {
+      completedLessonIds: [...completedLessonIds],
+      inProgressLessons: payload?.inProgressLessons ?? {},
+      totalXp: payload?.totalXp ?? 0,
+    };
+  } catch {
+    return { completedLessonIds: [], inProgressLessons: {}, totalXp: 0 };
+  }
+}
+
 function isExerciseProgressSnapshot(value: unknown): value is ExerciseProgressSnapshot {
   return isRecord(value)
     && typeof value.exerciseId === 'string'

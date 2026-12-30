@@ -256,6 +256,7 @@ export default function ConversationPractice({ level = 'A1', isAuthenticated = f
       </div>
       <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">{step + 1} / {turns.length}</span>
     </div>
+    <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-700">{isDari ? 'معیار بازخورد: پاسخ پیاده‌سازی‌شده با یکی از جمله‌های مناسب این موقعیت تطبیق داده می‌شود. تشخیص گفتار متن را بررسی می‌کند و امتیاز تلفظ ارائه نمی‌دهد.' : 'Feedback checks whether the transcribed response matches an appropriate phrase for this situation. Speech recognition supplies text; it does not score pronunciation.'}</p>
 
     <div className="mt-5 space-y-3">
       <div className="rounded-2xl border border-stone-200 bg-[#FAF9F6] p-4">

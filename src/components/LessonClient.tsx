@@ -47,10 +47,10 @@ export default function LessonClient({ lesson, navigation, dialogues, grammar, e
   const title = isDari ? lesson.titlePrs || lesson.titleFa : englishTitles[lesson.id] || lesson.titleTr;
   const returnHref = '/learn';
   const returnLabel = isDari ? 'بازگشت به داشبورد یادگیری' : 'Back to learning dashboard';
-  const [step, setStep] = useState<'learn' | 'grammar' | 'exercise' | 'speaking' | 'complete'>(focusSkill && focusSkill !== 'SPEAKING' ? 'exercise' : 'learn');
+  const [step, setStep] = useState<'learn' | 'grammar' | 'exercise' | 'speaking' | 'complete'>(focusSkill === 'READING' || focusSkill === 'WRITING' ? 'exercise' : 'learn');
   useEffect(() => {
     if (!focusSkill) return;
-    const targetId = focusSkill === 'SPEAKING' ? 'lesson-dialogue' : 'lesson-exercises';
+    const targetId = focusSkill === 'SPEAKING' || focusSkill === 'LISTENING' ? 'lesson-dialogue' : 'lesson-exercises';
     requestAnimationFrame(() => document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   }, [focusSkill]);
 

@@ -106,7 +106,7 @@ async function LessonContent({ params, searchParams }: {
         where: { level_track: { level: content.level, track: 'standard' } },
       });
       if (path) {
-        const version = await resolvePathVersion(path.id, user?.id, preferredVersionId);
+        const version = await resolvePathVersion(path.id, user?.id, preferredVersionId, user?.selectedLevel === content.level);
         if (version && version.status !== 'DRAFT') {
           const modules = await prisma.learningModule.findMany({
             where: { pathVersionId: version.id },

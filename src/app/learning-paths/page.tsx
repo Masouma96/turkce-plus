@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { getCurrentUser } from '@/lib/auth';
 import { getAppLanguage } from '@/lib/language';
-import { learningLevelCopy } from '@/lib/learning-level';
+import { learningLevelCopy, learningLevels } from '@/lib/learning-level';
 import { prisma } from '@/lib/prisma';
 
 export const instant = false;
@@ -53,15 +53,11 @@ export default async function LearningPathsPage() {
         </header>
 
         <section aria-label={isDari ? 'سطح‌های آموزشی' : 'CEFR levels'} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {paths.map((path) => {
+          {learningLevels.map((level) => {
+            const path = paths.find((item) => item.level === level);
+            if (!path) return <article key={level} className="flex min-h-52 flex-col rounded-2xl border border-stone-200 bg-white p-5 shadow-sm"><div><p dir="ltr" className="text-sm font-bold text-blue-700">{level} · {learningLevelCopy[level][isDari ? 'prs' : 'en']}</p><h2 className="mt-2 text-xl font-black">{isDari ? 'ترکی عمومی' : 'General Turkish'}</h2><p className="mt-1 text-sm text-slate-700">{isDari ? 'محتوای منتشرشده‌ای هنوز در دسترس نیست.' : 'Published content is not available yet.'}</p></div><div className="mt-auto flex items-end justify-between gap-3 pt-5"><p className="text-xs font-semibold text-amber-900">{isDari ? 'محتوا در حال آماده‌سازی' : 'Content in preparation'}</p><Link href={`/learning-path/${level}`} className="inline-flex min-h-11 items-center rounded-xl border border-blue-300 px-4 py-2 text-sm font-bold text-blue-900 hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200">{isDari ? 'جزئیات' : 'Details'}</Link></div></article>;
             const version = path.versions[0];
-            const requiredCount = version?.modules.reduce(
-              (moduleTotal, module) => moduleTotal + module.units.reduce(
-                (unitTotal, unit) => unitTotal + unit.placements.length,
-                0,
-              ),
-              0,
-            ) ?? 0;
+            const requiredCount = new Set(version?.modules.flatMap((module) => module.units.flatMap((unit) => unit.placements.map((placement) => placement.lessonId))) ?? []).size;
             const available = Boolean(version && requiredCount > 0);
             return (
               <article key={path.id} className="flex min-h-52 flex-col rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
