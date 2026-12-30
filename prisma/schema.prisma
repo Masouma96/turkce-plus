@@ -7,38 +7,205 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum LearningLevel {
+  A1
+  A2
+  B1
+  B2
+  C1
+  C2
+}
+
+enum PathVersionStatus {
+  DRAFT
+  PUBLISHED
+  RETIRED
+}
+
+enum LearningSkill {
+  LISTENING
+  SPEAKING
+  READING
+  WRITING
+}
+
 model User {
-  id            String                @id @default(uuid())
-  email         String                @unique
-  name          String?
-  xp            Int                   @default(0)
-  streakDays    Int                   @default(0)
-  preferredLang String                @default("fa")
-  createdAt     DateTime              @default(now())
-  progress      UserLessonProgress[]
-  vocabReviews  UserVocabSRS[]
+  id              String               @id @default(uuid())
+  email           String               @unique
+  passwordHash    String?
+  name            String?
+  xp              Int                  @default(0)
+  streakDays      Int                  @default(0)
+  lastActivityAt  DateTime?
+  preferredLang   String               @default("fa")
+  createdAt       DateTime             @default(now())
+  progress        UserLessonProgress[]
+  vocabReviews    UserVocabSRS[]
+  sessions        AuthSession[]
+  learningProfile UserLearningProfile?
+  pathProgress    UserPathProgress[]
+}
+
+model UserLearningProfile {
+  id              String        @id @default(uuid())
+  userId          String        @unique
+  selectedLevel   LearningLevel @default(A1)
+  selectionReason String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @default(now()) @updatedAt
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model AuthSession {
+  id        String   @id @default(uuid())
+  tokenHash String   @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@index([expiresAt])
 }
 
 model Lesson {
-  id           String                @id
-  level        String
-  order        Int
-  titleFa      String
-  titlePrs     String
-  titleTr      String
-  dialogues    Json
-  grammarNotes Json
-  exercises    Json
-  createdAt    DateTime              @default(now())
-  vocabularies Vocabulary[]
-  progress     UserLessonProgress[]
+  id             String               @id
+  level          String
+  order          Int
+  /// Lesson-content revision; independent of PathVersion.version.
+  contentVersion Int                  @default(1)
+  titleFa        String
+  titlePrs       String
+  titleTr        String
+  dialogues      Json
+  grammarNotes   Json
+  exercises      Json
+  createdAt      DateTime             @default(now())
+  vocabularies   Vocabulary[]
+  progress       UserLessonProgress[]
+  placements     LessonPlacement[]
+  skills         LessonSkill[]
+
   @@unique([level, order])
 }
 
-model Vocabulary {
-  id         String        @id @default(uuid())
+model LearningPath {
+  id        String             @id
+  level     LearningLevel
+  track     String             @default("standard")
+  slug      String             @unique
+  titleFa   String
+  titlePrs  String
+  titleEn   String
+  titleTr   String
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @default(now()) @updatedAt
+  versions  PathVersion[]
+  progress  UserPathProgress[]
+
+  @@unique([level, track])
+}
+
+model PathVersion {
+  id          String             @id
+  pathId      String
+  version     Int
+  status      PathVersionStatus  @default(DRAFT)
+  publishedAt DateTime?
+  createdAt   DateTime           @default(now())
+  path        LearningPath       @relation(fields: [pathId], references: [id], onDelete: Restrict)
+  modules     LearningModule[]
+  progress    UserPathProgress[]
+
+  @@unique([pathId, version])
+  @@unique([id, pathId])
+}
+
+model LearningModule {
+  id            String         @id
+  pathVersionId String
+  slug          String
+  position      Int
+  titleFa       String
+  titlePrs      String
+  titleEn       String
+  titleTr       String
+  pathVersion   PathVersion    @relation(fields: [pathVersionId], references: [id], onDelete: Cascade)
+  units         LearningUnit[]
+
+  @@unique([pathVersionId, slug])
+  @@unique([pathVersionId, position])
+}
+
+model LearningUnit {
+  id         String            @id
+  moduleId   String
+  slug       String
+  position   Int
+  titleFa    String
+  titlePrs   String
+  titleEn    String
+  titleTr    String
+  module     LearningModule    @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  placements LessonPlacement[]
+
+  @@unique([moduleId, slug])
+  @@unique([moduleId, position])
+}
+
+model LessonPlacement {
+  id         String               @id @default(uuid())
+  unitId     String
   lessonId   String
-  lesson     Lesson        @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  position   Int
+  isRequired Boolean              @default(true)
+  unit       LearningUnit         @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  lesson     Lesson               @relation(fields: [lessonId], references: [id], onDelete: Restrict)
+  requires   LessonPrerequisite[] @relation("PlacementRequires")
+  requiredBy LessonPrerequisite[] @relation("PlacementRequiredBy")
+
+  @@unique([unitId, lessonId])
+  @@unique([unitId, position])
+  @@index([lessonId])
+}
+
+model LessonPrerequisite {
+  placementId             String          @map("placementId")
+  prerequisitePlacementId String          @map("prerequisitePlacementId")
+  placement               LessonPlacement @relation("PlacementRequires", fields: [placementId], references: [id], onDelete: Cascade)
+  prerequisite            LessonPlacement @relation("PlacementRequiredBy", fields: [prerequisitePlacementId], references: [id], onDelete: Cascade)
+
+  @@id([placementId, prerequisitePlacementId])
+  @@index([prerequisitePlacementId])
+}
+
+model UserPathProgress {
+  id            String       @id @default(uuid())
+  userId        String
+  pathId        String
+  pathVersionId String
+  startedAt     DateTime     @default(now())
+  updatedAt     DateTime     @default(now()) @updatedAt
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  path          LearningPath @relation(fields: [pathId], references: [id], onDelete: Restrict)
+  pathVersion   PathVersion  @relation(fields: [pathVersionId, pathId], references: [id, pathId], onDelete: Restrict)
+
+  @@unique([userId, pathId])
+  @@index([pathVersionId])
+}
+
+model LessonSkill {
+  lessonId String
+  skill    LearningSkill
+  lesson   Lesson        @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@id([lessonId, skill])
+}
+
+model Vocabulary {
+  id         String         @id @default(uuid())
+  lessonId   String
+  lesson     Lesson         @relation(fields: [lessonId], references: [id], onDelete: Cascade)
   wordTr     String
   spokenTr   String?
   meaningFa  String
@@ -49,15 +216,24 @@ model Vocabulary {
 }
 
 model UserLessonProgress {
-  id          String   @id @default(uuid())
-  userId      String
-  lessonId    String
-  isCompleted Boolean  @default(false)
-  score       Int      @default(0)
-  completedAt DateTime @default(now())
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  lesson      Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  id                    String   @id @default(uuid())
+  userId                String
+  lessonId              String
+  contentVersion        Int      @default(1)
+  exerciseSnapshot      Json     @default("[]")
+  lessonContentSnapshot Json     @default("{}")
+  isCompleted           Boolean  @default(false)
+  score                 Int      @default(0)
+  currentExerciseIndex  Int      @default(0)
+  earnedExerciseXp      Int      @default(0)
+  exerciseProgress      Json     @default("[]")
+  completedAt           DateTime @default(now())
+  updatedAt             DateTime @default(now()) @updatedAt
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson                Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
   @@unique([userId, lessonId])
+  @@index([userId, isCompleted])
 }
 
 model UserVocabSRS {
@@ -70,6 +246,7 @@ model UserVocabSRS {
   nextReviewDate  DateTime   @default(now())
   user            User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   vocab           Vocabulary @relation(fields: [vocabId], references: [id], onDelete: Cascade)
+
   @@unique([userId, vocabId])
   @@index([userId, nextReviewDate])
 }

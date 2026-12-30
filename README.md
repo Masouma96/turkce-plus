@@ -29,6 +29,22 @@ To learn more about Next.js, take a look at the following resources:
 
 You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
+## Curriculum rollout
+
+The CEFR source data is seeded through `prisma/seed.ts`.
+
+- A1 is the initial published path.
+- A2, B1, B2, C1, and C2 store lesson, vocabulary, module, unit, and placement data as curriculum versions.
+- Publish each higher-level path only after its content and assessments pass the curriculum validation checks.
+- Use `publishPathVersion(pathVersionId)` only for the next level intended for release.
+- Run `npm run db:seed` after migrations and before verifying a level in the learning-path UI.
+
+Example seed execution:
+
+```bash
+npm run db:seed
+```
+
 ## Deploy on Vercel
 
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
