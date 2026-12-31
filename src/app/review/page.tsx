@@ -10,6 +10,7 @@ async function ReviewContent() {
     user = await getCurrentUser();
   } catch { /* The sign-in screen remains available if PostgreSQL is offline. */ }
   if (!user) return <ReviewClient authenticated={false} words={[]} futureCount={0} />;
+  const roadmapHref = `/learning-path/${user.selectedLevel}`;
 
   const now = new Date();
   let words: VocabItem[] = [];
@@ -41,7 +42,7 @@ async function ReviewContent() {
   } catch {
     hasError = true;
   }
-  return <ReviewClient authenticated words={words} futureCount={futureCount} hasError={hasError} />;
+  return <ReviewClient authenticated words={words} futureCount={futureCount} hasError={hasError} roadmapHref={roadmapHref} />;
 }
 
 export default function ReviewPage() {

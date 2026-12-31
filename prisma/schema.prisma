@@ -76,7 +76,12 @@ model Lesson {
   contentVersion Int                  @default(1)
   titleFa        String
   titlePrs       String
+  titleEn        String               @default("")
   titleTr        String
+  objectiveFa    String               @default("")
+  objectivePrs   String               @default("")
+  objectiveEn    String               @default("")
+  objectiveTr    String               @default("")
   dialogues      Json
   grammarNotes   Json
   exercises      Json
@@ -210,6 +215,7 @@ model Vocabulary {
   spokenTr   String?
   meaningFa  String
   meaningPrs String
+  meaningEn  String         @default("")
   vowelType  String
   audioUrl   String
   reviews    UserVocabSRS[]

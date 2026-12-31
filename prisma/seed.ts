@@ -162,6 +162,51 @@ const generatedLevelLessons = [
   },
 ] as const;
 
+const lessonLocale: Record<string, {
+  titleFa: string; titlePrs: string; objectiveFa: string; objectivePrs: string;
+  objectiveTr: string; grammarFa: string; grammarPrs: string; grammarTr: string;
+}> = {
+  'a2-01': { titleFa: 'آخر هفتهٔ گذشته', titlePrs: 'آخر هفتهٔ گذشته', objectiveFa: 'رویدادهای کامل‌شده را با زمان گذشتهٔ قطعی و پیوندهای زمانی روایت کنید.', objectivePrs: 'رویدادهای انجام‌شده را با زمان گذشتهٔ قطعی و واژه‌های پیونددهنده روایت کنید.', objectiveTr: 'Tamamlanmış olayları -DI geçmiş zamanı ve zaman bağlaçlarıyla sıralayın.', grammarFa: 'پسوند -dı/-di/-du/-dü و پس از برخی همخوان‌ها -tı/-ti/-tu/-tü رویداد کامل‌شده را نشان می‌دهد. پیش از آن، sonra و daha sonra ترتیب رویدادها را روشن می‌کنند.', grammarPrs: 'پسوند -dı/-di/-du/-dü و پس از برخی همخوان‌ها -tı/-ti/-tu/-tü رویداد تکمیل‌شده را نشان می‌دهد. önce، sonra و daha sonra ترتیب را می‌سازند.', grammarTr: 'Tamamlanmış olaylarda -dı/-di/-du/-dü; sert ünsüzlerden sonra -tı/-ti/-tu/-tü kullanılır. Önce, sonra ve daha sonra olay sırasını belirtir.' },
+  'a2-02': { titleFa: 'برنامهٔ سفر', titlePrs: 'پلان سفر', objectiveFa: 'برای سفر برنامه‌ریزی کنید، مسیرها را مقایسه کنید و دربارهٔ آینده صحبت کنید.', objectivePrs: 'برای سفر پلان بسازید، مسیرها را مقایسه کنید و دربارهٔ آینده گپ بزنید.', objectiveTr: 'Bir yolculuk planlayın, güzergâhları karşılaştırın ve gelecekten söz edin.', grammarFa: 'پسوند آینده -acak/-ecek با هماهنگی واکه‌ای می‌آید؛ برای نمونه، yarın gideceğim یعنی «فردا خواهم رفت». مدت سفر را می‌توان با sürmek بیان کرد.', grammarPrs: 'پسوند آینده -acak/-ecek با هماهنگی واکه‌ای می‌آید؛ yarın gideceğim یعنی «فردا می‌روم». مدت سفر با sürmek بیان می‌شود.', grammarTr: 'Gelecek zaman -acak/-ecek ile kurulur ve ünlü uyumuna uyar. Süreyi belirtirken yolculuk ... saat sürecek denebilir.' },
+  'a2-03': { titleFa: 'سفارش در رستوران', titlePrs: 'سفارش در رستورانت', objectiveFa: 'غذا سفارش دهید، درخواست مؤدبانه کنید و صورت‌حساب بخواهید.', objectivePrs: 'غذا سفارش بدهید، مؤدبانه درخواست کنید و بل بخواهید.', objectiveTr: 'Yemek sipariş edin, nazikçe istekte bulunun ve hesabı isteyin.', grammarFa: 'ساختار -ebilir miyim? درخواست مؤدبانه می‌سازد: Bir çay alabilir miyim? برای نرم‌کردن درخواست از lütfen استفاده کنید.', grammarPrs: 'ساختار -ebilir miyim? درخواست مؤدبانه می‌سازد: Bir çay alabilir miyim? برای مؤدبانه‌تر شدن از lütfen استفاده کنید.', grammarTr: '-ebilir miyim? nazik bir istek kurar. Lütfen ifadeyi yumuşatır; hesabı alabilir miyiz? hesap istemenin doğal bir yoludur.' },
+  'a2-04': { titleFa: 'خانهٔ تازه‌ام را توصیف می‌کنم', titlePrs: 'خانهٔ جدیدم را توصیف می‌کنم', objectiveFa: 'اتاق‌ها و وسایل خانه را توصیف کنید و جای آن‌ها را مشخص سازید.', objectivePrs: 'اتاق‌ها و وسایل خانه را توصیف کنید و جای‌شان را نشان بدهید.', objectiveTr: 'Odaları ve ev eşyalarını tanımlayın; konumlarını belirtin.', grammarFa: 'پسوند -da/-de و پس از همخوان بی‌صدا -ta/-te مکان را نشان می‌دهد. yanında، karşısında و arasında جای نسبی اشیا را بیان می‌کنند.', grammarPrs: 'پسوند -da/-de و پس از همخوان بی‌صدا -ta/-te مکان را نشان می‌دهد. yanında، karşısında و arasında جای اشیا را توضیح می‌کنند.', grammarTr: 'Bulunma hâli -da/-de, sert ünsüzlerden sonra -ta/-te olur. Yanında, karşısında ve arasında göreli konumu anlatır.' },
+  'b1-01': { titleFa: 'تجربه‌ام را روایت می‌کنم', titlePrs: 'تجربه‌ام را روایت می‌کنم', objectiveFa: 'یک تجربهٔ گذشته را با جزئیات و پیوندهای روایی شرح دهید.', objectivePrs: 'یک تجربهٔ گذشته را با جزئیات و پیوندهای روایی بیان کنید.', objectiveTr: 'Geçmiş bir deneyimi ayrıntılar ve anlatı bağlaçlarıyla aktarın.', grammarFa: 'پسوندهای هماهنگ -DI رویداد گذشتهٔ قطعی را نشان می‌دهند. برای علت از -DIği için استفاده کنید؛ مانند çok çalıştığım için başardım.', grammarPrs: 'پسوندهای هماهنگ -DI رویداد قطعی گذشته را نشان می‌دهند. -DIği için علت را بیان می‌کند؛ مانند çok çalıştığım için başardım.', grammarTr: '-DI tamamlanmış geçmiş olayı anlatır. -DIği için neden bildirir: Çok çalıştığım için başardım.' },
+  'b1-02': { titleFa: 'مقایسه و بیان نظر', titlePrs: 'مقایسه و بیان دیدگاه', objectiveFa: 'نظر خود را بیان کنید و گزینه‌ها را با دلیل مقایسه کنید.', objectivePrs: 'دیدگاه خود را بیان کنید و گزینه‌ها را با دلیل بسنجید.', objectiveTr: 'Görüşünüzü belirtin ve seçenekleri gerekçeleriyle karşılaştırın.', grammarFa: 'برای مقایسه از kadar و daha ... kullanılır؛ چون/برای بیان علت، -DIği için را به کار ببرید و سپس نتیجه را روشن کنید.', grammarPrs: 'برای مقایسه از kadar و daha ... استفاده می‌شود؛ -DIği için علت را به نتیجه پیوند می‌دهد.', grammarTr: 'Karşılaştırmada kadar ve daha ... kullanılır. -DIği için neden ile sonucu birbirine bağlar.' },
+  'b1-03': { titleFa: 'علت و نتیجه', titlePrs: 'علت و نتیجه', objectiveFa: 'علت یک تصمیم یا رویداد را توضیح دهید و پیامد آن را بیان کنید.', objectivePrs: 'دلیل یک تصمیم یا رویداد را توضیح دهید و نتیجه‌اش را بیان کنید.', objectiveTr: 'Bir kararın ya da olayın nedenini ve sonucunu açıklayın.', grammarFa: 'در -DIği için، فعل با پسوند اسمی‌ساز و شناسهٔ ملکی می‌آید: yorulduğum için. چون علت بیان شد، جملهٔ اصلی نتیجه را می‌آورد.', grammarPrs: 'در -DIği için، فعل با پسوند اسمی‌ساز و شناسهٔ ملکی می‌آید: yorulduğum için. جملهٔ اصلی نتیجه را بیان می‌کند.', grammarTr: '-DIği için yapısında fiil adlaşır ve iyelik eki alır: Yorulduğum için. Ana cümle sonucu verir.' },
+  'b1-04': { titleFa: 'تحصیل و پیشنهادهای کاری', titlePrs: 'تحصیل و پیشنهادهای کاری', objectiveFa: 'در گفت‌وگوی تحصیلی یا کاری تجربه شرح دهید و پیشنهاد مؤدبانه بدهید.', objectivePrs: 'در گفت‌وگوی آموزشی یا کاری تجربه بیان کنید و پیشنهاد مؤدبانه بدهید.', objectiveTr: 'Eğitim ve iş konuşmalarında deneyim paylaşın, nazik önerilerde bulunun.', grammarFa: 'شرط -se/-sa را با توانایی یا پیشنهاد ترکیب کنید. می‌توانید با -ebilir پیشنهاد دهید؛ مانند birlikte çalışabiliriz.', grammarPrs: 'شرط -se/-sa را با توانایی یا پیشنهاد بیاورید. -ebilir برای پیشنهاد نرم به کار می‌رود؛ مانند birlikte çalışabiliriz.', grammarTr: '-se/-sa koşul bildirir. -ebilir ile olasılık veya nazik öneri sunulabilir: Birlikte çalışabiliriz.' },
+  'b2-01': { titleFa: 'دیدگاه دربارهٔ آموزش دیجیتال', titlePrs: 'دیدگاه دربارهٔ آموزش دیجیتالی', objectiveFa: 'دربارهٔ یک موضوع اجتماعی موضع بگیرید و ادعای خود را با دلیل پشتیبانی کنید.', objectivePrs: 'در مورد یک موضوع اجتماعی موضع بگیرید و دیدگاه خود را با دلیل پشتیبانی کنید.', objectiveTr: 'Toplumsal bir konuda tutum alın ve iddianızı gerekçelerle destekleyin.', grammarFa: 'برای موضع‌گیری از bana göre و ileri sürülebilir استفاده کنید؛ her ne kadar ... olsa da و bununla birlikte امکان بیان محدودیت را می‌دهند.', grammarPrs: 'برای بیان موضع از bana göre و ileri sürülebilir کار بگیرید؛ her ne kadar ... olsa da دیدگاه مخالف یا محدودیت را می‌پذیرد.', grammarTr: 'Bana göre ve ileri sürülebilir görüş sunar. Her ne kadar ... olsa da ve bununla birlikte karşıt noktayı dengeler.' },
+  'b2-02': { titleFa: 'تحلیل شواهد یک متن', titlePrs: 'تحلیل شواهد یک متن', objectiveFa: 'ادعا، شاهد و پیش‌فرض‌های یک متن را از هم تشخیص دهید.', objectivePrs: 'ادعا، شواهد و پیش‌فرض‌های متن را از هم جدا کنید.', objectiveTr: 'Bir metindeki iddia, kanıt ve varsayımları birbirinden ayırın.', grammarFa: 'ادعا را به نویسنده نسبت دهید: yazar ... ileri sürüyor. میان شاهد و استنباط فرق بگذارید و نتیجه‌گیری را با دقت محدود کنید.', grammarPrs: 'ادعا را به نویسنده نسبت دهید: yazar ... ileri sürüyor. شواهد را از برداشت جدا کنید و نتیجه را با احتیاط بیان نمایید.', grammarTr: 'İddiayı yazara atfedin: Yazar ... ileri sürüyor. Kanıtı çıkarımdan ayırın ve yorumun kapsamını dikkatle sınırlayın.' },
+  'b2-03': { titleFa: 'سناریوهای احتمالی و پیامدها', titlePrs: 'سناریوهای احتمالی و پیامدها', objectiveFa: 'شرط‌های فرضی را بررسی کنید و پیامدهای محتمل را پیش‌بینی کنید.', objectivePrs: 'حالت‌های فرضی را بررسی و پیامدهای ممکن را پیش‌بینی کنید.', objectiveTr: 'Varsayımsal koşulları inceleyin ve olası sonuçları öngörün.', grammarFa: 'پسوند -se/-sa شرط می‌سازد. آن را با -ebilir برای امکان یا -ardı/-irdi برای پیامد غیرواقعی ترکیب کنید.', grammarPrs: '-se/-sa شرط می‌سازد؛ آن را با -ebilir برای امکان یا -ardı/-irdi برای پیامد فرضی بیاورید.', grammarTr: '-se/-sa koşul kurar. Olasılık için -ebilir, gerçekleşmemiş sonuç için -ardı/-irdi ile birleşebilir.' },
+  'b2-04': { titleFa: 'پاسخ به یک درخواست رسمی', titlePrs: 'پاسخ به یک درخواست رسمی', objectiveFa: 'درخواست رسمی بنویسید و با لحن اداری پاسخ دهید.', objectivePrs: 'درخواست رسمی بنویسید و با زبان اداری پاسخ بدهید.', objectiveTr: 'Resmî bir başvuru yazın ve kurumsal bir dille yanıt verin.', grammarFa: 'در نامهٔ رسمی از rica etmek و gereğini arz etmek استفاده می‌شود. ساخت مجهول، مانند bildirilecektir، هنگامی مناسب است که انجام‌دهنده مهم نباشد.', grammarPrs: 'در مکتوب رسمی از rica etmek و gereğini arz etmek استفاده کنید. مجهول مانند bildirilecektir وقتی به کار می‌رود که انجام‌دهنده مهم نباشد.', grammarTr: 'Resmî yazışmada rica etmek ve gereğini arz etmek kullanılır. Bildirilecektir gibi edilgen yapılar, eylemi yapan kişi önemli olmadığında uygundur.' },
+  'c1-01': { titleFa: 'بحث دربارهٔ یافته‌های پژوهش', titlePrs: 'بحث دربارهٔ یافته‌های پژوهش', objectiveFa: 'یافته‌ها را ارزیابی کنید و میزان قطعیت ادعاهای علمی را دقیق تنظیم کنید.', objectivePrs: 'یافته‌ها را ارزیابی کنید و درجهٔ اطمینان ادعای علمی را بسنجید.', objectiveTr: 'Bulguları değerlendirin ve akademik iddiaların kesinlik derecesini ayarlayın.', grammarFa: 'برای احتیاط علمی از görünmektedir، düşündürmektedir و -ebilir استفاده کنید. دادهٔ مشاهده‌شده را از تفسیر جدا نگه دارید.', grammarPrs: 'برای بیان محتاطانه از görünmektedir، düşündürmektedir و -ebilir استفاده کنید و داده را از تفسیر جدا سازید.', grammarTr: 'Akademik ihtiyat için görünmektedir, düşündürmektedir ve -ebilir kullanılır. Verinin gösterdiği ile yorumun düşündürdüğünü ayırın.' },
+  'c1-02': { titleFa: 'تفسیر داده‌ها در بافت', titlePrs: 'تفسیر داده‌ها در زمینه', objectiveFa: 'روندها را در بافت تفسیر کنید و استثناها را در نظر بگیرید.', objectivePrs: 'روندها را در زمینه تحلیل کنید و موارد استثنا را بسنجید.', objectiveTr: 'Eğilimleri bağlamında yorumlayın ve istisnaları hesaba katın.', grammarFa: 'ساختار -masına rağmen امتیاز یا تضاد را می‌پذیرد. با buna karşın و öte yandan ادعا را دقیق‌تر محدود کنید.', grammarPrs: '-masına rağmen با وجود یک عامل، نتیجه را بیان می‌کند. buna karşın و öte yandan برای تعدیل استدلال‌اند.', grammarTr: '-masına rağmen karşıtlığa rağmen gerçekleşeni anlatır. Buna karşın ve öte yandan savı nüanslandırır.' },
+  'c1-03': { titleFa: 'مسئولیت فردی و نهادی', titlePrs: 'مسئولیت فردی و نهادی', objectiveFa: 'استدلالی انتزاعی دربارهٔ مسئولیت فرد و نهاد بسازید.', objectivePrs: 'دربارهٔ مسئولیت فرد و نهاد، استدلالی مفهومی بسازید.', objectiveTr: 'Bireysel ve kurumsal sorumluluk üzerine soyut bir sav geliştirin.', grammarFa: 'پسوندهای -lık/-lik اسم‌های انتزاعی مانند sorumluluk می‌سازند. ساختار yalnızca ... değil, aynı zamanda ... دو بُعد را به هم پیوند می‌دهد.', grammarPrs: 'پسوندهای -lık/-lik اسم انتزاعی می‌سازند. yalnızca ... değil, aynı zamanda ... دو بُعد استدلال را پیوند می‌دهد.', grammarTr: '-lık/-lik soyut adlar türetir; sorumluluk buna örnektir. Yalnızca ... değil, aynı zamanda ... iki boyutu birlikte kurar.' },
+  'c1-04': { titleFa: 'مذاکره برای رسیدن به توافق', titlePrs: 'مذاکره برای دستیابی به توافق', objectiveFa: 'راه‌حل‌های جایگزین پیشنهاد کنید و منافع طرف‌ها را متوازن سازید.', objectivePrs: 'گزینه‌های جایگزین پیشنهاد کنید و منافع دو طرف را متوازن بسازید.', objectiveTr: 'Alternatifler önerin ve tarafların çıkarlarını dengeleyin.', grammarFa: '-ebiliriz پیشنهاد جمعی و مؤدبانه می‌سازد. koşuluyla شرط توافق را مشخص می‌کند و bunun yerine گزینهٔ جایگزین می‌آورد.', grammarPrs: '-ebiliriz پیشنهاد جمعی می‌سازد؛ koşuluyla شرط را بیان می‌کند و bunun yerine گزینهٔ دیگر را معرفی می‌نماید.', grammarTr: '-ebiliriz ortak öneri sunar. Koşuluyla şartı belirtir; bunun yerine alternatif getirir.' },
+  'c2-01': { titleFa: 'تفاوت‌های ظریف معنا', titlePrs: 'تفاوت‌های ظریف معنا', objectiveFa: 'لحن، دلالت ضمنی و ابهام حساب‌شده را در گفتار تحلیل کنید.', objectivePrs: 'لحن، مفهوم ضمنی و ابهام آگاهانه را تحلیل کنید.', objectiveTr: 'Söylemdeki tonu, çağrışımı ve bilinçli belirsizliği çözümleyin.', grammarFa: 'در سطح پیشرفته، انتخاب وجه و واژه می‌تواند فاصله‌گذاری، تردید یا کنایه بسازد. نشانه‌های بافت را برای تشخیص معنای ضمنی کنار هم بخوانید.', grammarPrs: 'در سطح پیشرفته، وجه و گزینش واژه می‌تواند تردید یا کنایه را القا کند. معنای ضمنی را از نشانه‌های بافت استنباط کنید.', grammarTr: 'İleri düzeyde kip ve sözcük seçimi mesafe, kuşku ya da ironi yaratabilir. İma edilen anlamı bağlam ipuçlarıyla birlikte okuyun.' },
+  'c2-02': { titleFa: 'الگوهای بلاغی و سبک', titlePrs: 'الگوهای بلاغی و سبک', objectiveFa: 'ساختار بلاغی را برای تقویت استدلال و اقناع به‌کار ببرید.', objectivePrs: 'از چارچوب بلاغی برای نیرومندکردن استدلال و اقناع استفاده کنید.', objectiveTr: 'Savı ve ikna gücünü geliştirmek için retorik yapıları kullanın.', grammarFa: 'تقابل، تکرار و جابه‌جایی تأکید ابزارهای بلاغی‌اند. اثر هر انتخاب را بر پیوند شواهد، ادعا و مخاطب ارزیابی کنید.', grammarPrs: 'تقابل، تکرار و تغییر تأکید ابزارهای بلاغی‌اند. تأثیر هر انتخاب را بر پیوند شواهد و ادعا بررسی کنید.', grammarTr: 'Karşıtlık, yineleme ve vurgu kaydırma retorik araçlardır. Her seçimin kanıt, sav ve dinleyici arasındaki etkisini değerlendirin.' },
+  'c2-03': { titleFa: 'خوانش ادبی و انتقادی', titlePrs: 'خوانش ادبی و انتقادی', objectiveFa: 'زیرمتن ادبی را از تصویرهای تکرارشونده و سکوت روایی استنباط کنید.', objectivePrs: 'معنای پنهان متن را از تصویرهای تکراری و سکوت روایت دریابید.', objectiveTr: 'Tekrarlanan imgeler ve anlatıdaki suskunluklardan alt metni çıkarın.', grammarFa: 'در خوانش ادبی، حذف و سکوت نیز معنا می‌سازند. رابطهٔ تصویرهای تکراری، زاویهٔ دید و جزئیات حذف‌شده را تحلیل کنید.', grammarPrs: 'در متن ادبی، ناگفته‌ها نیز معنا دارند. تصویرهای تکراری، دیدگاه راوی و جزئیات حذف‌شده را با هم تحلیل کنید.', grammarTr: 'Edebî okumada eksilti ve suskunluk da anlam üretir. Yineleyen imgeleri, bakış açısını ve dışarıda bırakılan ayrıntıları birlikte yorumlayın.' },
+  'c2-04': { titleFa: 'ارائهٔ سنجیده و دقیق', titlePrs: 'ارائهٔ سنجیده و دقیق', objectiveFa: 'استدلالی سطح‌بالا را با دقت، ظرافت و درجه‌بندی ادعا ارائه کنید.', objectivePrs: 'استدلال پیشرفته را با دقت و درجه‌بندی درست ادعا عرضه کنید.', objectiveTr: 'Üst düzey bir savı dikkatle ve ölçülü kesinlikte sunun.', grammarFa: 'ادعا را متناسب با شواهد درجه‌بندی کنید: kesin görünmektedir قطعیت بیشتر و olabilir احتمال را نشان می‌دهد. پیوند منطقی را با با این حال و در نتیجه روشن سازید.', grammarPrs: 'درجهٔ ادعا را با شواهد برابر کنید: kesin görünmektedir قطعیت و olabilir احتمال را می‌رساند. پیوند استدلال را روشن نگه دارید.', grammarTr: 'İddianın kesinliğini kanıta göre ayarlayın: kesin görünmektedir daha güçlü, olabilir daha ihtiyatlıdır. Mantıksal bağı açık kurun.' },
+};
+
+const vocabularyEnglish: Record<string, string> = {
+  pazar: 'market', kahvaltı: 'breakfast', dönmek: 'to return', yolculuk: 'journey', rahat: 'comfortable', bilet: 'ticket',
+  çorba: 'soup', ayran: 'ayran', hesap: 'bill', aydınlık: 'bright', yanında: 'beside', balkon: 'balcony',
+  erişim: 'access', rehberlik: 'guidance', ölçüt: 'criterion', kanıt: 'evidence', örneklem: 'sample', genellemek: 'to generalize',
+  öncelik: 'priority', kaynak: 'resource', takvim: 'schedule', başvuru: 'application', değerlendirme: 'assessment', tarafınıza: 'to you',
+  bulgu: 'finding', nedensel: 'causal', belirleyici: 'decisive', eğilim: 'trend', 'buna karşın': 'nevertheless', yanıltıcı: 'misleading',
+  sorumluluk: 'responsibility', kurumsal: 'institutional', kapsamak: 'to encompass', kapsam: 'scope', uygulanabilir: 'feasible', aşama: 'stage',
+  gitmek: 'to go', gittim: 'I went', 'Geçmiş Hafta Sonum': 'My Past Weekend', 'yaşamak': 'to live', yaşadım: 'I lived',
+  'farklı': 'different', kadar: 'as much as', çünkü: 'because', için: 'for; because of', önermek: 'to suggest', tavsiye: 'advice',
+  'Araştırma Bulgularını Tartışmak': 'Discussing Research Findings', ton: 'tone', ikircikli: 'ambiguous', üslup: 'style',
+  'alt metin': 'subtext', sessizlik: 'silence', ihtiyatlı: 'cautious', güvenilirlik: 'reliability',
+};
+const vocabularyDariPersian: Record<string, [string, string]> = {
+  yaşamak: ['زندگی کردن', 'زندگی کردن'], yaşadım: ['زندگی کردم', 'زندگی کردم'],
+  farklı: ['متفاوت', 'متفاوت'], kadar: ['به‌اندازهٔ', 'به اندازهٔ'], çünkü: ['زیرا', 'چون'], için: ['برای؛ به‌دلیل', 'برای؛ به دلیل'],
+  önermek: ['پیشنهاد کردن', 'پیشنهاد کردن'], tavsiye: ['توصیه', 'پیشنهاد'], ton: ['لحن', 'لحن'], ikircikli: ['دوپهلو', 'دوپهلو'],
+  üslup: ['سبک بیان', 'سبک بیان'], 'alt metin': ['زیرمتن', 'زیرمتن'], sessizlik: ['سکوت', 'سکوت'],
+};
+
 const advancedDialogueTurns: Record<string, Array<{ speaker: 'A' | 'B'; trFormal: string; fa: string }>> = {
   'b1-01': [
     { speaker: 'A', trFormal: 'Geçen yıl Türkiye’de yaşadım ve çok şey öğrendim.', fa: 'پارسال در ترکیه زندگی کردم و چیزهای زیادی یاد گرفتم.' },
@@ -264,15 +309,21 @@ const lessonsData = [
   ...generatedLevelLessons.flatMap((levelData) =>
     levelData.topics.map(([id, titleTr, titleEn, dialogueTr, focus, vocabTr, vocabVariant], index) => {
       const dedicated = dedicatedAdvancedLessons[id];
+      const localized = lessonLocale[id];
       const lessonTitleTr = dedicated?.titleTr ?? titleTr;
       const lessonSentence = dedicated?.sentence ?? dialogueTr;
       return ({
       id,
       level: levelData.level,
       order: index + 1,
-      titleFa: dedicated?.titleEn ?? `${titleTr} - ${focus}`,
-      titlePrs: dedicated?.titleEn ?? `${titleTr} - ${focus}`,
+      titleFa: localized.titleFa,
+      titlePrs: localized.titlePrs,
+      titleEn: dedicated?.titleEn ?? titleEn,
       titleTr: lessonTitleTr,
+      objectiveFa: localized.objectiveFa,
+      objectivePrs: localized.objectivePrs,
+      objectiveEn: dedicated?.focus ?? focus,
+      objectiveTr: localized.objectiveTr,
       ...(dedicated ? { dialogues: [
         { speaker: 'A', trFormal: 'Bu konuda ne düşünüyorsun?', trSpoken: 'Bu konuda ne düşünüyorsun?', fa: dedicated.focus, en: `What do you think about ${dedicated.titleEn.toLowerCase()}?` },
         { speaker: 'B', trFormal: lessonSentence, trSpoken: lessonSentence, fa: dedicated.focus, en: lessonSentence },
@@ -281,25 +332,11 @@ const lessonsData = [
       dialogues: advancedDialogueTurns[id] ?? [
         { speaker: 'A', trFormal: dialogueTr, trSpoken: dialogueTr, fa: `${focus} amacıyla hazırlanmış konuşma.`, en: `${focus} practice dialogue.` },
       ],
-      grammarNotes: dedicated ? {
-        titleFa: dedicated.focus,
-        titlePrs: dedicated.focus,
-        titleEn: dedicated.focus,
-        descriptionFa: dedicated.grammar,
-        descriptionPrs: dedicated.grammar,
-        descriptionEn: dedicated.grammar,
-      } : id === 'b1-01' ? {
-        titleFa: 'ساختار زمان گذشتهٔ قطعی',
-        titlePrs: 'ساختار زمان گذشتهٔ قطعی',
-        descriptionFa: 'برای بیان تجربیات قطعی در گذشته، از پسوندهای -dı/-di/-du/-dü یا بعد از حروف بی‌صدا از -tı/-ti/-tu/-tü استفاده می‌کنیم. مثال: Yaşa + dı + m = Yaşadım.',
-        descriptionPrs: 'برای بیان تجربیات قطعی در گذشته، از پسوندهای -dı/-di/-du/-dü یا بعد از حروف بی‌صدا از -tı/-ti/-tu/-tü استفاده می‌کنیم. مثال: Yaşa + dı + m = Yaşadım.',
-        titleEn: 'Definite past-tense structure',
-        descriptionEn: 'For completed past experiences, use -dı/-di/-du/-dü or -tı/-ti/-tu/-tü after consonant harmony rules. Example: Yaşa + dı + m = Yaşadım.',
-      } : {
-        titleFa: `${levelData.level} hedef yapısı`,
-        descriptionFa: `${titleTr} konusunda, bağlamı koruyarak doğru ve doğal bir şekilde ifade kurmayı öğrenin.`,
-        titleEn: `${levelData.level} target structure`,
-        descriptionEn: `Practice the target structure used in ${titleEn}.`,
+      grammarNotes: {
+        titleFa: 'نکتهٔ دستوری', titlePrs: 'نکتهٔ دستوری', titleEn: 'Grammar focus', titleTr: 'Dil bilgisi odağı',
+        descriptionFa: localized.grammarFa, descriptionPrs: localized.grammarPrs,
+        descriptionEn: dedicated?.grammar ?? `Study the grammar choices used to ${focus.toLowerCase()}.`,
+        descriptionTr: localized.grammarTr,
       },
       exercises: [
         {
@@ -342,10 +379,10 @@ const lessonsData = [
             : 'The correct choice matches the lesson’s meaning and communicative goal.',
         },
       ],
-      vocabs: dedicated ? dedicated.vocab.map(([wordTr, meaningFa, meaningPrs]) => ({ wordTr, spokenTr: wordTr, meaningFa, meaningPrs, vowelType: 'back' })) : [
-        { wordTr: vocabTr, spokenTr: vocabVariant, meaningFa: titleTr, meaningPrs: titleTr, vowelType: 'back' },
-        { wordTr: vocabVariant, spokenTr: vocabVariant, meaningFa: focus, meaningPrs: focus, vowelType: 'front' },
-        { wordTr: focus, spokenTr: focus, meaningFa: titleEn, meaningPrs: titleEn, vowelType: 'back' },
+      vocabs: dedicated ? dedicated.vocab.map(([wordTr, meaningFa, meaningPrs]) => ({ wordTr, spokenTr: wordTr, meaningFa, meaningPrs, meaningEn: vocabularyEnglish[wordTr] ?? wordTr, vowelType: 'back' })) : [
+        { wordTr: vocabTr, spokenTr: vocabVariant, meaningFa: vocabularyDariPersian[vocabTr]?.[0] ?? localized.titleFa, meaningPrs: vocabularyDariPersian[vocabTr]?.[1] ?? localized.titlePrs, meaningEn: vocabularyEnglish[vocabTr] ?? vocabTr, vowelType: 'back' },
+        { wordTr: vocabVariant, spokenTr: vocabVariant, meaningFa: vocabularyDariPersian[vocabVariant]?.[0] ?? localized.objectiveFa, meaningPrs: vocabularyDariPersian[vocabVariant]?.[1] ?? localized.objectivePrs, meaningEn: vocabularyEnglish[vocabVariant] ?? vocabVariant, vowelType: 'front' },
+        { wordTr: lessonTitleTr, spokenTr: lessonTitleTr, meaningFa: localized.titleFa, meaningPrs: localized.titlePrs, meaningEn: titleEn, vowelType: 'back' },
       ],
     });
     }),
@@ -361,30 +398,15 @@ const learningPaths = [
   { level: 'C2', titleFa: 'مسیر C2', titlePrs: 'مسیر C2', titleEn: 'C2 Learning Path', titleTr: 'C2 Öğrenme Yolu' },
 ] as const;
 
-const a1Curriculum = [
-  { id: 'module-a1-introductions', type: 'module', slug: 'introductions', position: 1, titleFa: 'معرفی و اطلاعات شخصی', titlePrs: 'معرفی و معلومات شخصی', titleEn: 'Introductions and personal information', titleTr: 'Tanışma ve kişisel bilgiler' },
-  { id: 'module-a1-daily-life', type: 'module', slug: 'daily-life', position: 2, titleFa: 'زندگی روزمره', titlePrs: 'زندگی روزمره', titleEn: 'Daily life', titleTr: 'Günlük yaşam' },
-  { id: 'unit-a1-greetings', type: 'unit', moduleId: 'module-a1-introductions', slug: 'greetings', position: 1, titleFa: 'سلام و آشنایی', titlePrs: 'سلام و آشنایی', titleEn: 'Greetings', titleTr: 'Selamlaşma' },
-  { id: 'unit-a1-personal-information', type: 'unit', moduleId: 'module-a1-introductions', slug: 'personal-information', position: 2, titleFa: 'اطلاعات شخصی', titlePrs: 'معلومات شخصی', titleEn: 'Personal information', titleTr: 'Kişisel bilgiler' },
-  { id: 'unit-a1-objects-and-places', type: 'unit', moduleId: 'module-a1-daily-life', slug: 'objects-and-places', position: 1, titleFa: 'اشیا و مکان‌ها', titlePrs: 'اشیا و مکان‌ها', titleEn: 'Objects and places', titleTr: 'Nesneler ve yerler' },
-] as const;
-
-const a1LessonPlacements = [
-  { lessonId: 'a1-01', unitId: 'unit-a1-greetings', position: 1 },
-  { lessonId: 'a1-02', unitId: 'unit-a1-personal-information', position: 1 },
-  { lessonId: 'a1-03', unitId: 'unit-a1-personal-information', position: 2 },
-  { lessonId: 'a1-04', unitId: 'unit-a1-objects-and-places', position: 1 },
-  { lessonId: 'a1-05', unitId: 'unit-a1-objects-and-places', position: 2 },
-] as const;
-
 async function seedCurriculum() {
   for (const path of learningPaths) {
     const level: LearningLevel = path.level;
-    const pathId = `path-${level.toLowerCase()}-standard`;
-    await prisma.learningPath.upsert({
+    if (level === 'A1') continue;
+    const requestedPathId = `path-${level.toLowerCase()}-standard`;
+    const learningPath = await prisma.learningPath.upsert({
       where: { level_track: { level, track: 'standard' } },
       create: {
-        id: pathId,
+        id: requestedPathId,
         level,
         track: 'standard',
         slug: `${level.toLowerCase()}-standard`,
@@ -393,110 +415,35 @@ async function seedCurriculum() {
         titleEn: path.titleEn,
         titleTr: path.titleTr,
       },
-      update: {
-        titleFa: path.titleFa,
-        titlePrs: path.titlePrs,
-        titleEn: path.titleEn,
-        titleTr: path.titleTr,
-      },
-    });
-    await prisma.pathVersion.upsert({
-      where: { pathId_version: { pathId, version: 1 } },
-      create: { id: `${pathId}-v1`, pathId, version: 1 },
       update: {},
     });
-  }
-
-  const a1Version = await prisma.pathVersion.findUnique({
-    where: { id: 'path-a1-standard-v1' },
-    select: { status: true },
-  });
-  if (a1Version?.status === 'DRAFT') {
-    for (const item of a1Curriculum.filter((entry) => entry.type === 'module')) {
-      await prisma.learningModule.upsert({
-        where: { id: item.id },
-        create: {
-          id: item.id,
-          pathVersionId: 'path-a1-standard-v1',
-          slug: item.slug,
-          position: item.position,
-          titleFa: item.titleFa,
-          titlePrs: item.titlePrs,
-          titleEn: item.titleEn,
-          titleTr: item.titleTr,
-        },
-        update: {
-          slug: item.slug,
-          position: item.position,
-          titleFa: item.titleFa,
-          titlePrs: item.titlePrs,
-          titleEn: item.titleEn,
-          titleTr: item.titleTr,
-        },
-      });
-    }
-
-    for (const item of a1Curriculum.filter((entry) => entry.type === 'unit')) {
-      await prisma.learningUnit.upsert({
-        where: { id: item.id },
-        create: {
-          id: item.id,
-          moduleId: item.moduleId,
-          slug: item.slug,
-          position: item.position,
-          titleFa: item.titleFa,
-          titlePrs: item.titlePrs,
-          titleEn: item.titleEn,
-          titleTr: item.titleTr,
-        },
-        update: {
-          moduleId: item.moduleId,
-          slug: item.slug,
-          position: item.position,
-          titleFa: item.titleFa,
-          titlePrs: item.titlePrs,
-          titleEn: item.titleEn,
-          titleTr: item.titleTr,
-        },
-      });
-    }
-
-    for (const placement of a1LessonPlacements) {
-      if (!lessonsData.some((lesson) => lesson.id === placement.lessonId)) continue;
-      await prisma.lessonPlacement.upsert({
-        where: { id: `placement-${placement.lessonId}` },
-        create: {
-          id: `placement-${placement.lessonId}`,
-          unitId: placement.unitId,
-          lessonId: placement.lessonId,
-          position: placement.position,
-          isRequired: true,
-        },
-        update: {
-          unitId: placement.unitId,
-          position: placement.position,
-          isRequired: true,
-        },
-      });
-    }
-
-    const requiredA1Lessons = await prisma.lessonPlacement.count({
-      where: { unit: { module: { pathVersionId: 'path-a1-standard-v1' } }, isRequired: true },
+    const pathId = learningPath.id;
+    const existingPublished = await prisma.pathVersion.findFirst({
+      where: { pathId, status: 'PUBLISHED' },
+      select: { id: true },
     });
-    if (requiredA1Lessons === a1LessonPlacements.length) {
-      await publishPathVersion('path-a1-standard-v1');
+    const existingDraft = await prisma.pathVersion.findFirst({
+      where: { pathId, status: 'DRAFT' },
+      orderBy: { version: 'desc' },
+      select: { id: true },
+    });
+    if (!existingPublished && !existingDraft) {
+      const latestVersion = await prisma.pathVersion.aggregate({ where: { pathId }, _max: { version: true } });
+      const version = (latestVersion._max.version ?? 0) + 1;
+      await prisma.pathVersion.create({ data: { id: `${pathId}-v${version}`, pathId, version } });
     }
   }
 
   for (const levelData of generatedLevelLessons) {
     const level = levelData.level as LearningLevel;
     const pathId = `path-${level.toLowerCase()}-standard`;
-    const versionId = `${pathId}-v1`;
-    const version = await prisma.pathVersion.findUnique({
-      where: { id: versionId },
-      select: { status: true },
+    const version = await prisma.pathVersion.findFirst({
+      where: { pathId, status: 'DRAFT' },
+      orderBy: { version: 'desc' },
+      select: { id: true },
     });
-    if (version?.status !== 'DRAFT') continue;
+    if (!version) continue;
+    const versionId = version.id;
 
     const moduleId = `module-${level.toLowerCase()}-core`;
     const secondModuleId = `module-${level.toLowerCase()}-application`;
@@ -580,18 +527,80 @@ async function seedCurriculum() {
     if (requiredLessonCount !== levelData.topics.length) {
       throw new Error(`${level} curriculum requires ${levelData.topics.length} placements, found ${requiredLessonCount}.`);
     }
+    await publishPathVersion(versionId);
   }
 }
 
+async function verifyPublishedCurriculum() {
+  const paths = await prisma.learningPath.findMany({
+    where: { track: 'standard' },
+    select: {
+      level: true,
+      versions: {
+        where: { status: 'PUBLISHED' },
+        orderBy: { version: 'desc' },
+        take: 1,
+        select: {
+          modules: {
+            select: {
+              units: {
+                select: {
+                  placements: {
+                    where: { isRequired: true },
+                    select: { lesson: { select: { id: true, exercises: true } } },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  });
+  const lessonCounts = new Map<string, number>();
+  for (const path of paths) {
+    const latest = path.versions[0];
+    const placements = latest?.modules.flatMap((module) => module.units.flatMap((unit) => unit.placements)) ?? [];
+    const unplayable = placements.filter(({ lesson }) => !Array.isArray(lesson.exercises) || lesson.exercises.length === 0);
+    if (unplayable.length) throw new Error(`${path.level} has required lessons without playable exercises: ${unplayable.map(({ lesson }) => lesson.id).join(', ')}.`);
+    lessonCounts.set(path.level, placements.length);
+  }
+  const missingLevels = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].filter((level) => !lessonCounts.has(level));
+  const expectedMinimums: Record<string, number> = { A1: 6, A2: 4, B1: 4, B2: 4, C1: 4, C2: 4 };
+  const underfilledLevels = [...lessonCounts].filter(([level, count]) => count < expectedMinimums[level]).map(([level]) => level);
+  if (missingLevels.length || underfilledLevels.length) {
+    throw new Error(`Published curriculum verification failed. Missing: ${missingLevels.join(', ') || 'none'}; underfilled: ${underfilledLevels.join(', ') || 'none'}.`);
+  }
+  console.log(`Verified published playable lessons: ${[...lessonCounts].sort(([a], [b]) => a.localeCompare(b)).map(([level, count]) => `${level}=${count}`).join(', ')}.`);
+}
+
 async function main() {
-  for (const lesson of lessonsData) {
+  const publishedLevels = new Set((await prisma.pathVersion.findMany({
+    where: { status: 'PUBLISHED', path: { track: 'standard' } },
+    select: { path: { select: { level: true } } },
+  })).map(({ path }) => path.level));
+  type ExpandedSeedLesson = (typeof lessonsData)[number] & {
+    titleEn: string;
+    objectiveFa: string;
+    objectivePrs: string;
+    objectiveEn: string;
+    objectiveTr: string;
+  };
+  const levelsToSeed = lessonsData.filter((item): item is ExpandedSeedLesson =>
+    item.level !== 'A1' && 'titleEn' in item && !publishedLevels.has(item.level as LearningLevel));
+  for (const lesson of levelsToSeed) {
     const { vocabs, ...lessonFields } = lesson;
     const existingLesson = await prisma.lesson.findUnique({
       where: { id: lesson.id },
       select: {
         titleFa: true,
         titlePrs: true,
+        titleEn: true,
         titleTr: true,
+        objectiveFa: true,
+        objectivePrs: true,
+        objectiveEn: true,
+        objectiveTr: true,
         dialogues: true,
         grammarNotes: true,
         exercises: true,
@@ -600,7 +609,12 @@ async function main() {
     const lessonContentChanged = existingLesson && (
       existingLesson.titleFa !== lesson.titleFa
       || existingLesson.titlePrs !== lesson.titlePrs
+      || existingLesson.titleEn !== lesson.titleEn
       || existingLesson.titleTr !== lesson.titleTr
+      || existingLesson.objectiveFa !== lesson.objectiveFa
+      || existingLesson.objectivePrs !== lesson.objectivePrs
+      || existingLesson.objectiveEn !== lesson.objectiveEn
+      || existingLesson.objectiveTr !== lesson.objectiveTr
       || !isDeepStrictEqual(existingLesson.dialogues, lesson.dialogues)
       || !isDeepStrictEqual(existingLesson.grammarNotes, lesson.grammarNotes)
       || !isDeepStrictEqual(existingLesson.exercises, lesson.exercises)
@@ -612,7 +626,12 @@ async function main() {
         order: lesson.order,
         titleFa: lesson.titleFa,
         titlePrs: lesson.titlePrs,
+        titleEn: lesson.titleEn,
         titleTr: lesson.titleTr,
+        objectiveFa: lesson.objectiveFa,
+        objectivePrs: lesson.objectivePrs,
+        objectiveEn: lesson.objectiveEn,
+        objectiveTr: lesson.objectiveTr,
         dialogues: lesson.dialogues as Prisma.InputJsonValue,
         grammarNotes: lesson.grammarNotes as Prisma.InputJsonValue,
         exercises: lesson.exercises as Prisma.InputJsonValue,
@@ -641,7 +660,8 @@ async function main() {
     });
   }
   await seedCurriculum();
-  console.log(`Seeded ${lessonsData.length} lessons across A1-C2 and their vocabulary.`);
+  await verifyPublishedCurriculum();
+  console.log(`Seed data covers ${lessonsData.length} lessons across A1-C2 and their vocabulary.`);
 }
 
 main()

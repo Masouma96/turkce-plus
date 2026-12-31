@@ -6,6 +6,7 @@ import { prisma } from '@/lib/prisma';
 import { learningLevels, type LearningLevel } from '@/lib/learning-level';
 import { parseLearningLevelQuery } from '@/lib/learning-level-policy';
 import { resolvePathVersion } from '@/lib/curriculum';
+import { diagnoseSkillFocus, type SkillDiagnosis } from '@/lib/skill-diagnosis';
 
 interface LandingLesson {
   id: string;
@@ -57,7 +58,6 @@ export default async function LearningLandingPage({ searchParams, mode = 'landin
 
   let user: Awaited<ReturnType<typeof getCurrentUser>> = null;
   let dataUnavailable = false;
-  let vocabCount: number | null = null;
   let reviewDueCount: number | null = null;
   let pathTitle: { titlePrs: string; titleEn: string } | null = null;
   let pathVersionId: string | null = null;
@@ -66,6 +66,8 @@ export default async function LearningLandingPage({ searchParams, mode = 'landin
   let currentExerciseCount = 0;
   let lastCompletedLesson: LastCompletedLesson | null = null;
   let publishedLevels: LearningLevel[] | null = null;
+  let publishedLessonCounts: Partial<Record<LearningLevel, number>> = {};
+  let skillDiagnosis: SkillDiagnosis | null = null;
 
   try {
     user = await getCurrentUser();
@@ -87,12 +89,11 @@ export default async function LearningLandingPage({ searchParams, mode = 'landin
   const completedLessonSet = new Set(completedLessonIds);
 
   try {
-    const [path, availableVocabCount, dueVocabCount, pathOptions, lastCompleted] = await Promise.all([
+    const [path, dueVocabCount, pathOptions, lastCompleted] = await Promise.all([
       prisma.learningPath.findUnique({
         where: { level_track: { level: selectedLevel, track: 'standard' } },
         select: { id: true, titlePrs: true, titleEn: true },
       }),
-      prisma.vocabulary.count(),
       user
         ? prisma.userVocabSRS.count({ where: { userId: user.id, nextReviewDate: { lte: new Date() } } })
         : Promise.resolve(null),
@@ -117,13 +118,15 @@ export default async function LearningLandingPage({ searchParams, mode = 'landin
         : Promise.resolve(null),
     ]);
 
-    vocabCount = availableVocabCount;
     reviewDueCount = dueVocabCount;
     pathTitle = path ? { titlePrs: path.titlePrs, titleEn: path.titleEn } : null;
     lastCompletedLesson = lastCompleted?.lesson ?? null;
-    publishedLevels = pathOptions
-      .filter((option) => option.versions.some((version) => version.modules.some((module) => module.units.some((unit) => unit.placements.length > 0))))
-      .map((option) => option.level);
+    publishedLessonCounts = Object.fromEntries(pathOptions.map((option) => {
+      const latestVersion = option.versions[0];
+      const requiredLessonIds = new Set(latestVersion?.modules.flatMap((module) => module.units.flatMap((unit) => unit.placements.map((placement) => placement.lessonId))) ?? []);
+      return [option.level, requiredLessonIds.size];
+    }));
+    publishedLevels = learningLevels.filter((level) => (publishedLessonCounts[level] ?? 0) > 0);
 
     const version = path ? await resolvePathVersion(path.id, user?.id, undefined, !isExploringLevel) : null;
     if (version && version.status !== 'DRAFT') {
@@ -197,6 +200,23 @@ export default async function LearningLandingPage({ searchParams, mode = 'landin
         }
       }
     }
+
+    if (user) {
+      const pathLessons = modules.flatMap((module) => module.units.flatMap((unit) => unit.lessons));
+      const pathLessonIds = pathLessons.map((lesson) => lesson.id);
+      if (pathLessonIds.length) {
+        const progressRows = await prisma.userLessonProgress.findMany({
+          where: { userId: user.id, lessonId: { in: pathLessonIds } },
+          select: {
+            lessonId: true,
+            exerciseProgress: true,
+            exerciseSnapshot: true,
+            lesson: { select: { titleFa: true, titlePrs: true, titleTr: true } },
+          },
+        });
+        skillDiagnosis = diagnoseSkillFocus(progressRows);
+      }
+    }
   } catch (error) {
     console.error('Loading the selected learning path failed:', error);
     dataUnavailable = true;
@@ -208,7 +228,6 @@ export default async function LearningLandingPage({ searchParams, mode = 'landin
     <LandingClient
       modules={modules}
       pathTitle={pathTitle}
-      vocabCount={vocabCount}
       reviewDueCount={reviewDueCount}
       completedLessonIds={completedLessonIds}
       currentExerciseIndex={currentExerciseIndex}
@@ -218,10 +237,12 @@ export default async function LearningLandingPage({ searchParams, mode = 'landin
       isExploringLevel={isExploringLevel}
       hasExplicitLevelQuery={parsedLevel.level !== undefined}
       publishedLevels={publishedLevels}
+      publishedLessonCounts={publishedLessonCounts}
       lastCompletedLesson={lastCompletedLesson}
       isAuthenticated={Boolean(user)}
       learningDashboard={mode === 'learn'}
       dataUnavailable={dataUnavailable}
+      skillDiagnosis={skillDiagnosis}
     />
   );
 }

@@ -155,7 +155,6 @@ export async function POST(request: Request) {
           grammarNotes: true,
         },
       });
-      const lessonById = new Map(lessons.map((lesson) => [lesson.id, lesson]));
       const placementIds = new Set(placementCompletedLessonIds);
       let xpToAdd = 0;
 

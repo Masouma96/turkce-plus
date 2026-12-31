@@ -256,3 +256,24 @@ export async function reviewVocabulary(vocabId: string, rating: 'again' | 'good'
     return { ok: false as const, reason: 'save-failed' as const };
   }
 }
+
+export async function queueVocabularyForReview(vocabId: string) {
+  const user = await getCurrentUser(false);
+  if (!user) return { ok: false as const, reason: 'unauthenticated' as const };
+  if (typeof vocabId !== 'string' || !vocabId || vocabId.length > 100) return { ok: false as const, reason: 'invalid' as const };
+  try {
+    const vocabulary = await prisma.vocabulary.findUnique({ where: { id: vocabId }, select: { id: true } });
+    if (!vocabulary) return { ok: false as const, reason: 'not-found' as const };
+    await prisma.userVocabSRS.upsert({
+      where: { userId_vocabId: { userId: user.id, vocabId } },
+      create: { userId: user.id, vocabId, nextReviewDate: new Date() },
+      update: { nextReviewDate: new Date() },
+    });
+    revalidatePath('/review');
+    revalidatePath('/');
+    return { ok: true as const };
+  } catch (error) {
+    console.error('Adding vocabulary to review failed:', error);
+    return { ok: false as const, reason: 'save-failed' as const };
+  }
+}

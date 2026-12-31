@@ -1,6 +1,7 @@
 'use client';
 
 import { startTransition, useState } from 'react';
+import Link from 'next/link';
 import { useLanguage } from '@/components/LanguageProvider';
 import { reviewVocabulary } from '@/app/lesson/actions';
 
@@ -39,7 +40,7 @@ const examples: Record<string, { pronunciation: string; tr: string; prs: string;
   'çay': { pronunciation: '/chay/', tr: 'Çay ister misin?', prs: 'چای می‌خواهی؟', en: 'Would you like tea?' },
 };
 
-export default function FlashcardDeck({ initialWords }: { initialWords: VocabItem[] }) {
+export default function FlashcardDeck({ initialWords, roadmapHref }: { initialWords: VocabItem[]; roadmapHref: string }) {
   const { lang } = useLanguage();
   const isDari = lang === 'prs';
   const [queue, setQueue] = useState<VocabItem[]>(initialWords);
@@ -86,12 +87,12 @@ export default function FlashcardDeck({ initialWords }: { initialWords: VocabIte
     });
   }
 
-  if (!queue.length) return <section className="rounded-3xl border border-blue-200 bg-white p-8 text-center shadow-sm" dir={isDari ? 'rtl' : 'ltr'}>
-    <div className="mb-3 text-4xl">🏆</div>
-    <h2 className="mb-2 text-xl font-bold text-slate-900">{isDari ? 'مرور امروز به پایان رسید!' : 'You are all caught up!'}</h2>
+  if (!queue.length) return <section className="rounded-3xl border border-sky-200 bg-white p-8 text-center shadow-sm" dir={isDari ? 'rtl' : 'ltr'}>
+    <div className="mb-3 text-4xl">ðŸ†</div>
+    <h2 className="mb-2 text-xl font-bold text-slate-900">{isDari ? 'مرور امروز به پایان رسید!' : 'All caught up for today!'}</h2>
     <p className="text-sm text-slate-600">{isDari ? `امروز ${reviewedCount} واژه را مرور کردید.` : `You reviewed ${reviewedCount} ${reviewedCount === 1 ? 'word' : 'words'} today.`}</p>
+    <Link href={roadmapHref} className="mt-5 inline-flex min-h-12 items-center justify-center rounded-xl bg-[#0F4C81] px-5 py-3 text-sm font-bold text-white hover:bg-[#0b3b64]">{isDari ? 'بازگشت به نقشهٔ مسیر' : 'Back to learning roadmap'}</Link>
   </section>;
-
   const card = queue[0];
   const example = examples[card.wordTr.toLocaleLowerCase('tr-TR')];
   const choices = [...new Map(
@@ -106,10 +107,10 @@ export default function FlashcardDeck({ initialWords }: { initialWords: VocabIte
       <div className="flex min-h-36 w-full flex-col items-center justify-center rounded-2xl bg-slate-50 px-4 py-6">
         <span dir="ltr" className="text-4xl font-black text-slate-900">{card.wordTr}</span>
         {example && <span dir="ltr" className="mt-1 text-xs font-medium tracking-wide text-slate-400">{example.pronunciation}</span>}
-        {card.spokenTr && card.spokenTr !== card.wordTr && <span dir="ltr" className="mt-2 text-sm font-medium text-orange-600">{isDari ? 'محاوره‌ای:' : 'Spoken:'} {card.spokenTr}</span>}
+        {card.spokenTr && card.spokenTr !== card.wordTr && <span dir="ltr" className="mt-2 text-sm font-medium text-orange-600"><span dir={isDari ? 'rtl' : 'ltr'}>{isDari ? 'محاوره‌ای:' : 'Spoken:'}</span> <span dir="ltr">{card.spokenTr}</span></span>}
         {example && <span dir="ltr" className="mt-5 w-full border-t border-slate-200 pt-4 text-sm font-semibold text-slate-800">{example.tr}</span>}
       </div>
-      <button type="button" onClick={() => speakTurkish(card.wordTr)} className="mt-4 rounded-full bg-slate-100 px-4 py-2 text-xs font-bold text-slate-700 transition hover:bg-blue-100 hover:text-blue-800">{isDari ? 'شنیدن تلفظ 🔊' : 'Listen 🔊'}</button>
+      <button type="button" onClick={() => speakTurkish(card.wordTr)} className="mt-4 inline-flex min-h-11 items-center rounded-full bg-sky-50 px-4 py-2 text-xs font-bold text-[#0F4C81] transition hover:bg-sky-100">{isDari ? 'شنیدن تلفظ 🔊' : 'Listen 🔊'}</button>
       <fieldset className="mt-5" disabled={isFlipped || pending}>
         <legend className="mb-3 text-sm font-bold text-slate-800">{isDari ? <>معنی «<span dir="ltr">{card.wordTr}</span>» چیست؟</> : <>Choose the Dari meaning of “<span dir="ltr">{card.wordTr}</span>”</>}</legend>
         <div className="grid gap-2">
@@ -132,7 +133,7 @@ export default function FlashcardDeck({ initialWords }: { initialWords: VocabIte
         {example && <p className="mt-1 text-sm text-slate-500">{isDari ? example.prs : example.en}</p>}
       </div>}
       {isFlipped && selectedMeaning !== card.meaningPrs && <p className="mt-4 text-xs font-semibold text-rose-700">{isDari ? 'این واژه برای مرور دوباره ثبت می‌شود.' : 'This word will be scheduled to review again.'}</p>}
-      {isFlipped && <div className={`mt-5 grid gap-3 ${selectedMeaning === card.meaningPrs ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-1'}`}><button disabled={pending} onClick={() => rate('again')} className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-3 text-sm font-bold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50">{isDari ? 'دوباره' : 'Again'}</button>{selectedMeaning === card.meaningPrs && <><button disabled={pending} onClick={() => rate('good')} className="rounded-xl border border-blue-200 bg-blue-50 px-3 py-3 text-sm font-bold text-blue-700 transition hover:bg-blue-100 disabled:opacity-50">{isDari ? 'خوب' : 'Good'}</button><button disabled={pending} onClick={() => rate('easy')} className="rounded-xl border border-slate-200 bg-slate-100 px-3 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-200 disabled:opacity-50">{isDari ? 'آسان' : 'Easy'}</button></>}</div>}
+      {isFlipped && <div className={`mt-5 grid gap-3 ${selectedMeaning === card.meaningPrs ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-1'}`}><button disabled={pending} onClick={() => rate('again')} className="min-h-11 rounded-xl border border-rose-200 bg-rose-50 px-3 py-3 text-sm font-bold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50">{isDari ? 'دوباره' : 'Again'}</button>{selectedMeaning === card.meaningPrs && <><button disabled={pending} onClick={() => rate('good')} className="min-h-11 rounded-xl border border-sky-200 bg-sky-50 px-3 py-3 text-sm font-bold text-[#0F4C81] transition hover:bg-sky-100 disabled:opacity-50">{isDari ? 'خوب' : 'Good'}</button><button disabled={pending} onClick={() => rate('easy')} className="min-h-11 rounded-xl border border-slate-200 bg-slate-100 px-3 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-200 disabled:opacity-50">{isDari ? 'آسان' : 'Easy'}</button></>}</div>}
       {pending && <p role="status" className="mt-4 text-xs text-slate-500">{isDari ? 'در حال ذخیره…' : 'Saving review…'}</p>}
       {error && <p role="alert" className="mt-4 text-sm text-rose-700">{error}</p>}
     </section>

@@ -21,10 +21,12 @@ interface Props {
   initialEarnedXp: number;
   initialProgress: ExerciseProgressSnapshot[];
   initialCompleted: boolean;
-  onLessonComplete?: () => void;
+  roadmapHref?: string;
+  nextLessonHref?: string | null;
+  onLessonComplete?: (earnedXp: number) => void;
 }
 
-export default function ExerciseRunner({ exercises, lessonId, authenticated, initialExerciseIndex, initialEarnedXp, initialProgress, initialCompleted, onLessonComplete }: Props) {
+export default function ExerciseRunner({ exercises, lessonId, authenticated, initialExerciseIndex, initialEarnedXp, initialProgress, initialCompleted, roadmapHref = '/learning-paths', nextLessonHref, onLessonComplete }: Props) {
   const { lang } = useLanguage();
   const isDari = lang === 'prs';
   const guestSnapshot = !authenticated && typeof window !== 'undefined'
@@ -127,7 +129,7 @@ export default function ExerciseRunner({ exercises, lessonId, authenticated, ini
     }
     void finishLesson();
     if (onLessonComplete) {
-      onLessonComplete();
+      onLessonComplete(xpEarned);
     } else {
       setIsFinished(true);
     }
@@ -147,7 +149,7 @@ export default function ExerciseRunner({ exercises, lessonId, authenticated, ini
     </div>}
     {saveStatus === 'error' && <p role="alert" className="mb-4 text-sm text-rose-700">{isDari ? 'ثبت تکمیل درس انجام نشد. دوباره تلاش کنید.' : 'Could not save lesson completion. Please try again.'}</p>}
     {(saveStatus === 'ready' || saveStatus === 'error') && <button type="button" onClick={() => void finishLesson()} className="mb-3 w-full rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white hover:bg-blue-800">{isDari ? 'ثبت تکمیل درس' : 'Save lesson completion'}</button>}
-    <Link href="/learn" className="inline-flex w-full justify-center rounded-xl bg-slate-900 px-5 py-3 text-sm font-bold text-white hover:bg-slate-800">{isDari ? 'بازگشت به داشبورد یادگیری' : 'Back to learning dashboard'}</Link>
+    <div className="grid gap-2 sm:grid-cols-2">{nextLessonHref && <Link href={nextLessonHref} className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#0F4C81] px-5 py-3 text-sm font-bold text-white hover:bg-[#0b3b64]">{isDari ? 'درس بعدی ←' : 'Next lesson →'}</Link>}<Link href={roadmapHref} className="inline-flex min-h-12 items-center justify-center rounded-xl border border-sky-200 bg-white px-5 py-3 text-sm font-bold text-[#0F4C81] hover:bg-sky-50">{isDari ? 'بازگشت به نقشهٔ مسیر' : 'Back to roadmap'}</Link></div>
   </div>;
 
   return <div dir={isDari ? 'rtl' : 'ltr'}>

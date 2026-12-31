@@ -1,10 +1,14 @@
 'use client';
 
+import { useLanguage } from '@/components/LanguageProvider';
+
 interface SpeakButtonProps {
   text: string;
 }
 
 export default function SpeakButton({ text }: SpeakButtonProps) {
+  const { lang } = useLanguage();
+  const label = lang === 'prs' ? 'شنیدن تلفظ ترکی' : 'Listen to Turkish pronunciation';
   function handleSpeak() {
     if (!('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
@@ -18,9 +22,9 @@ export default function SpeakButton({ text }: SpeakButtonProps) {
     <button
       type="button"
       onClick={handleSpeak}
-      title="شنیدن تلفظ ترکی"
-      aria-label="شنیدن تلفظ ترکی"
-      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700 transition hover:bg-blue-100 hover:text-blue-700"
+      title={label}
+      aria-label={label}
+      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-[#0F4C81] transition hover:bg-sky-100"
     >
       🔊
     </button>

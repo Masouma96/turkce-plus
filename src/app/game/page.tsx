@@ -1,22 +1,26 @@
-'use client';
+import { connection } from 'next/server';
+import GameHub from '@/components/GameHub';
+import type { GameVocabulary } from '@/components/VocabularyHuntGame';
+import { prisma } from '@/lib/prisma';
 
-import Link from 'next/link';
-import AccountMenu from '@/components/AccountMenu';
-import LanguageSwitcher from '@/components/LanguageSwitcher';
-import SuffixSpeedGame from '@/components/SuffixSpeedGame';
-import { useLanguage } from '@/components/LanguageProvider';
-
-export default function GamePage() {
-  const { lang } = useLanguage();
-  const isDari = lang === 'prs';
-  return (
-    <main className="min-h-screen bg-slate-50 px-4 py-8 text-slate-900" dir={isDari ? 'rtl' : 'ltr'}>
-      <div className="mx-auto max-w-3xl">
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><Link href="/" className="text-sm font-bold text-slate-500 transition hover:text-slate-900">{isDari ? '→ صفحهٔ اصلی' : '← Back to home'}</Link><div className="flex items-center gap-2"><LanguageSwitcher /><AccountMenu /></div></div>
-        <h1 className="mt-5 text-2xl font-black">{isDari ? 'تمرین واکنش سریع' : 'Quick reaction practice'}</h1>
-        <p className="mb-6 mt-1 text-sm text-slate-500">{isDari ? 'هماهنگی واکه‌ها را در قالب بازی تمرین کن.' : 'Practice Turkish vowel harmony in a quick game.'}</p>
-        <SuffixSpeedGame />
-      </div>
-    </main>
-  );
+export default async function GamePage() {
+  await connection();
+  let vocabulary: GameVocabulary[] = [];
+  try {
+    const publishedVersions = await prisma.pathVersion.findMany({
+      where: { status: 'PUBLISHED', path: { track: 'standard' } },
+      select: { modules: { select: { units: { select: { placements: { where: { isRequired: true }, select: { lessonId: true } } } } } } },
+    });
+    const lessonIds = [...new Set(publishedVersions.flatMap((version) => version.modules.flatMap((module) => module.units.flatMap((unit) => unit.placements.map((placement) => placement.lessonId)))))];
+    const words = await prisma.vocabulary.findMany({
+      where: { lessonId: { in: lessonIds } },
+      orderBy: [{ lesson: { level: 'asc' } }, { wordTr: 'asc' }],
+      take: 300,
+      select: { id: true, wordTr: true, meaningPrs: true, meaningEn: true, lesson: { select: { level: true } } },
+    });
+    vocabulary = words.map((word) => ({ id: word.id, wordTr: word.wordTr, meaningPrs: word.meaningPrs, meaningEn: word.meaningEn, level: word.lesson.level }));
+  } catch (error) {
+    console.error('Loading the game vocabulary failed:', error);
+  }
+  return <GameHub vocabulary={vocabulary} />;
 }

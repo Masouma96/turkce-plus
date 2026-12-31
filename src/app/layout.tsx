@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import { LanguageProvider } from "@/components/LanguageProvider";
+import SiteChrome from "@/components/SiteChrome";
 import { getAppLanguage } from "@/lib/language";
 import "./globals.css";
 
@@ -22,7 +23,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       dir={isDari ? 'rtl' : 'ltr'}
       className={`${GeistSans.variable} ${GeistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col"><LanguageProvider key={lang} initialLang={lang}>{children}</LanguageProvider></body>
+      <body className="min-h-full flex flex-col"><LanguageProvider key={lang} initialLang={lang}><SiteChrome lang={lang}>{children}</SiteChrome></LanguageProvider></body>
     </html>
   );
 }

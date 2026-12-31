@@ -23,6 +23,8 @@ export interface GuestProgressPayload {
   totalXp: number;
 }
 
+export type GuestHomepageProgress = Pick<GuestProgressPayload, 'completedLessonIds' | 'inProgressLessons' | 'selectedLevel' | 'placementLevel' | 'totalXp'>;
+
 interface LegacyLessonSnapshot {
   currentIndex?: number;
   xpEarned?: number;
@@ -68,6 +70,24 @@ function readPayload(raw: string | null): GuestProgressPayload | null {
   }
 }
 
+const emptyHomepageProgress: GuestHomepageProgress = { completedLessonIds: [], inProgressLessons: {}, totalXp: 0 };
+let homepageProgressCacheKey: string | null = null;
+let homepageProgressCache: GuestHomepageProgress | null = null;
+
+export function subscribeGuestProgress(callback: () => void) {
+  if (typeof window === 'undefined') return () => {};
+  window.addEventListener('storage', callback);
+  window.addEventListener('tp-guest-progress-updated', callback);
+  return () => {
+    window.removeEventListener('storage', callback);
+    window.removeEventListener('tp-guest-progress-updated', callback);
+  };
+}
+
+export function getGuestProgressServerSnapshot() {
+  return emptyHomepageProgress;
+}
+
 export function saveGuestLearningLevel(level: LearningLevel) {
   if (typeof window === 'undefined') return;
   try {
@@ -93,25 +113,35 @@ export function getGuestLearningLevel(): LearningLevel | null {
   }
 }
 
-export function getGuestProgressForHomepage(): Pick<GuestProgressPayload, 'completedLessonIds' | 'inProgressLessons' | 'totalXp'> {
-  if (typeof window === 'undefined') return { completedLessonIds: [], inProgressLessons: {}, totalXp: 0 };
+export function getGuestProgressForHomepage(): GuestHomepageProgress {
+  if (typeof window === 'undefined') return emptyHomepageProgress;
   try {
-    const payload = readPayload(window.localStorage.getItem(storageKey));
-    const completedLessonIds = new Set(payload?.completedLessonIds ?? []);
+    const raw = window.localStorage.getItem(storageKey);
     const legacyRaw = window.localStorage.getItem(legacyCompletedKey);
+    const cacheKey = `${raw ?? ''}\u0000${legacyRaw ?? ''}`;
+    if (cacheKey === homepageProgressCacheKey && homepageProgressCache) return homepageProgressCache;
+    const payload = readPayload(raw);
+    const completedLessonIds = new Set(payload?.completedLessonIds ?? []);
     if (legacyRaw) {
-      const legacyIds: unknown = JSON.parse(legacyRaw);
-      if (Array.isArray(legacyIds)) {
-        for (const id of legacyIds) if (typeof id === 'string') completedLessonIds.add(id);
+      try {
+        const legacyIds: unknown = JSON.parse(legacyRaw);
+        if (Array.isArray(legacyIds)) for (const id of legacyIds) if (typeof id === 'string') completedLessonIds.add(id);
+      } catch {
+        // Preserve valid canonical progress if the legacy key is malformed.
       }
     }
-    return {
+    const result: GuestHomepageProgress = {
       completedLessonIds: [...completedLessonIds],
       inProgressLessons: payload?.inProgressLessons ?? {},
+      selectedLevel: payload?.selectedLevel,
+      placementLevel: payload?.placementLevel,
       totalXp: payload?.totalXp ?? 0,
     };
+    homepageProgressCacheKey = cacheKey;
+    homepageProgressCache = result;
+    return result;
   } catch {
-    return { completedLessonIds: [], inProgressLessons: {}, totalXp: 0 };
+    return emptyHomepageProgress;
   }
 }
 
@@ -128,6 +158,9 @@ function isExerciseProgressSnapshot(value: unknown): value is ExerciseProgressSn
 function writePayload(storage: Storage, payload: GuestProgressPayload) {
   payload.totalXp = Object.values(payload.inProgressLessons).reduce((total, lesson) => total + lesson.earnedXpSoFar, 0);
   storage.setItem(storageKey, JSON.stringify(payload));
+  if (typeof window !== 'undefined' && storage === window.localStorage && typeof window.dispatchEvent === 'function') {
+    window.dispatchEvent(new Event('tp-guest-progress-updated'));
+  }
 }
 
 export function saveGuestLessonProgress(lessonId: string, snapshot: LegacyLessonSnapshot) {

@@ -97,7 +97,7 @@ export default function MultipleChoiceExercise({ data, initialProgress, onAttemp
       {selectedAnswer && !saving && (
         <div role="status" aria-live="polite" className={`mt-4 rounded-xl border p-4 text-sm ${isCorrect ? 'border-blue-200 bg-blue-50 text-blue-800' : 'border-rose-200 bg-rose-50 text-rose-800'}`}>
           <p className="font-bold">{isCorrect ? (isDari ? 'آفرین! پاسخ درست است.' : 'Correct answer!') : (isDari ? 'این پاسخ درست نیست؛ دوباره تلاش کنید.' : 'That is not correct. Try again.')}</p>
-          <p className="mt-1">{isDari ? data.explanationFa : data.explanationEn ?? data.explanationFa}</p>
+          <p className="mt-1">{isDari ? data.explanationFa : data.explanationEn ?? <><span className="font-semibold">Dari: </span>{data.explanationFa}</>}</p>
         </div>
       )}
       {saveError && <p role="alert" className="mt-3 text-sm text-rose-700">{isDari ? 'ذخیرهٔ پاسخ انجام نشد؛ صفحه را تازه کنید.' : 'Could not save your answer. Refresh the page to retry.'}</p>}
