@@ -102,7 +102,7 @@ export const examQuestions: ExamQuestion[] = [
     id: 'b2-vocab-false-friend-fabrika', level: 'B2', skill: 'vocabulary', topic: { prs: 'واژهٔ گمراه‌کننده', en: 'False friend' },
     prompt: { prs: 'در جملهٔ زیر، واژهٔ اول چه معنایی دارد؟', en: 'What does the first word in the sentence below mean?' },
     passage: 'Fabrika sabah vardiyasında üretime başladı.',
-    options: ['Kumaş', 'Fabrika', 'Satış ofisi', 'Tren istasyonu'], correctIndex: 0,
+    options: ['Kumaş', 'Fabrika', 'Satış ofisi', 'Tren istasyonu'], correctIndex: 1,
     explanation: { prs: 'Fabrika در ترکی به معنای کارخانه است، نه fabric انگلیسی به معنای پارچه.', en: 'Fabrika means factory in Turkish. It is not the English word fabric, meaning cloth.' },
   },
   {

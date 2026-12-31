@@ -10,18 +10,18 @@
 
 ## جهت‌گیری محصول ثبت‌شده
 
-کاربر ترتیب محصولی بعد از P0 را مشخص کرد: اولویت بالا برای SRS تطبیقی، تمرین تولید زبان و آزمایشگاه تلفظ ترکی؛ اولویت متوسط برای ارزیابی ارتباطی CEFR؛ و مرحله بعد برای آزمون آزمایشی متناسب با TÖMER. این موارد برنامه محصول‌اند، نه قابلیت تکمیل‌شده. معماری CEFR فعلی باید حفظ شود؛ برای SRS، صوت و مهارت‌ها ابتدا از مدل‌ها/کامپوننت‌های موجود استفاده شود. جزئیات در [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md).
+کاربر اولویت‌های محصولی را مشخص کرده است: Adaptive SRS، تولید زبان و آزمایشگاه تلفظ در اولویت بالا؛ ارزیابی ارتباطی CEFR در اولویت متوسط. route تمرینی `/exam` هم در کد پیاده شده، اما آزمون یا برآورد آن CEFR-validated نیست و آزمون رسمی TÖMER/YDS محسوب نمی‌شود. وجود route یا اسناد طراحی به معنی تکمیل اعتبارسنجی یا پیاده‌سازی SRS نیست. جزئیات در [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md).
 
 ### مشخصات SRS
 
-پیش‌نویس [SRS_PRODUCT_SPECIFICATION.md](SRS_PRODUCT_SPECIFICATION.md) تدوین شده است؛ شامل واژه، گرامر، زمان‌بندی تطبیقی، عملکرد کاربر، دشواری و داشبورد به‌علاوه استقلال از progress درس. تصمیم‌های threshold، offline، grammar rubric، زمان پاسخ و حذف محتوا باز هستند. طرح فنی، migration و پیاده‌سازی هنوز انجام نشده‌اند؛ P0 عملیاتی همچنان gate پیش از پیاده‌سازی است.
+تصمیم‌های اصلی محصول SRS و طرح فنی پیشنهادی ثبت شده‌اند؛ Adaptive SRS، مدل‌های جدید، migration و پیاده‌سازی انجام نشده‌اند. سه تصمیم داده‌ای دربارهٔ retention محتوای حذف‌شده، رفتار نسخهٔ جدید و راهبرد cutover بازند. سقف ۲۵ کارت مصوب است ولی مرز شروع/پایان نشست تعریف نشده. زمان پاسخ در V1 فقط telemetry است و ورودی scheduling یا معیار mastery نیست. offline sync در MVP نیست. gate بکاپ/restore برای هر DB change همچنان عملیاتی و NOT VERIFIED است.
 
 ## بررسی‌شده
 
 - سورس `src/app`, `src/components`, `src/lib`, schema، migrationها، seed، package scripts، README و deployment checklist.
-- شمارش: ۱۵ Prisma model؛ ۱۵ `CREATE TABLE` برنامه‌ای در migrationها؛ ۶ route handler؛ ۵ server actions؛ ۱۲ page files.
-- ۱۸ migration directory در checkout. یادداشت قبلی همین کار ثبت کرده که migrationهای محلی اعمال شده بودند و seed محلی اجرا شد؛ نتیجه production قابل استنتاج نیست.
-- پنج فایل test (`curriculum.test.ts`, `turkish-alphabet.test.ts`, `learning-level-policy.test.ts`, `curriculum-validation.test.ts`, `curriculum-management.integration.test.ts`): اکنون اجرا شده‌اند؛ ۳۴ pass، صفر fail. package همچنان test script ندارد.
+- شمارش: ۱۵ Prisma model؛ ۶ route handler؛ ۱۳ page files (شامل `/exam`). تعداد `CREATE TABLE`های اولیه معیار تعداد مدل فعلی نیست.
+- ۱۷ migration directory و فایل SQL tracked در checkout. وضعیت اعمال آن‌ها در محیط مقصد از روی checkout قابل استنتاج نیست؛ migration status جاری در این ممیزی query نشد.
+- baseline قبلی پنج test file داشت و ۳۴ pass ثبت کرده است. در این اصلاح `exam-content.test.ts` نیز اضافه شد و تست مستقل آن ۱ pass داشت؛ کل تست‌های ثبت‌شده اکنون شش فایل‌اند. package همچنان test script ندارد.
 
 ## اعتبارسنجی قبلی در همین کار
 
@@ -29,8 +29,7 @@
 
 ## پوشش‌نیافته
 
-- browser QA (1440×900 و 390×844، prs/en) اجرا نشد.
-- browser QA (1440×900 و 390×844، prs/en) هنوز اجرا نشده؛ تست‌های خودکار آن را پوشش نمی‌دهند.
+- browser QA (1440×900 و 390×844، prs/en)، از جمله جریان کامل `/exam`، اجرا نشده؛ تست‌های خودکار موجود آن را پوشش نمی‌دهند.
 - production database، Vercel، CI/CD، logs، backup و restore بررسی نشد.
 - محتوای واقعی فایل‌های `.env` عمداً افشا/مستندسازی نشد.
 - کیفیت آموزشی/درستی ترجمه و CEFR توسط متخصص ارزیابی نشد.

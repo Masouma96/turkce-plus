@@ -7,21 +7,21 @@
 | P0 — DONE | اعتبارسنجی baseline و ثبت نتایج جاری | نتایج جاری نیاز به تأیید داشتند | typecheck، lint، build، Prisma validate و تست‌ها ثبت شدند؛ ۳۴ pass، صفر fail؛ جزئیات در [VALIDATION_REPORT.md](VALIDATION_REPORT.md) |
 | P0 — BLOCKED | تأیید عملیات انتشار و بازیابی | production، CI و backup نامعلوم‌اند | نیازمند شناسایی/دسترسی مجاز محیط staging، مالک hosting و سیاست backup/restore؛ فعلاً NOT VERIFIED |
 | P1 | بررسی امنیتی auth و endpointهای داده | ورود و sync داده کاربر از مسیرهای عمومی استفاده می‌کنند | بررسی rate limit/CSRF/session/privacy؛ موارد پذیرفته‌شده یا اصلاح‌شده آزمون شوند |
-| P1 | Browser smoke و regression جریان‌های موجود | ۱۲ صفحه و RTL/LTR هنوز QA جاری ندارند | prs/en در 390×844 و 1440×900؛ auth، درس، review، دو بازی |
-| P1 محصول | SRS تطبیقی | مرور واژه و `UserVocabSRS` از قبل وجود دارد، اما سازگاری زمان‌بندی با عملکرد باید تعریف/ارزیابی شود | rubric مرور و قواعد زمان‌بندی؛ reuse همان مدل تا اثبات نیاز به migration |
+| P1 | Browser smoke و regression جریان‌های موجود | ۱۳ صفحه، از جمله `/exam`، و RTL/LTR هنوز QA جاری ندارند | prs/en در 390×844 و 1440×900؛ auth، درس، review، دو بازی و جریان exam |
+| P1 محصول | Adaptive SRS | مرور پایهٔ واژه و `UserVocabSRS` موجود است؛ مشخصات محصول و طرح فنی نوشته شده‌اند، اما Adaptive SRS پیاده‌سازی نشده | حل سه تصمیم داده‌ای و مرز نشست cap؛ اثبات backup gate پیش از DB change؛ تست الگوریتم و حفظ progress/XP |
 | P1 محصول | تولید زبان | انتخاب چندگزینه‌ای/ترتیب کلمه و تمرین گفتار پایه وجود دارد؛ تولید آزاد جمله کامل نیست | تصحیح پاسخ آزاد، بازخورد و معیار تشخیص گفتار تعریف شود |
 | P1 محصول | آزمایشگاه تلفظ ترکی | Web Speech و ابزار تمرین فعلی پایه‌اند؛ کیفیت/سازگاری مرورگر معلوم نیست | پوشش صداهای `ı, ö, ü, ğ, ş, ç` و browser QA |
 | P2 | تصمیم درباره `/dashboard` | مسیر اکنون به `/` redirect می‌کند | تصمیم محصول و معیار داشبورد؛ سپس طراحی/پیاده‌سازی جدا |
 | P2 | تعریف CMS و نقش مدیر | helperهای curriculum هستند اما پنل/role نیست | نیاز، permission matrix، audit و publish flow تأیید شوند |
 | P2 محصول | ارزیابی ارتباطی CEFR | چهار `LearningSkill` در schema هست ولی سنجش mastery مهارت‌ها اثبات نشده | rubric و شواهد کاربر در چهار مهارت/تعامل؛ از percentage-only فراتر رود |
-| P3 محصول | آزمون آزمایشی ترکی | آزمون آزمایشی استاندارد در کد شناسایی نشد | تعریف قالب و هدف TÖMER؛ مرزبندی روشن با گواهی رسمی |
+| P3 محصول | آزمون استاندارد ترکی | route تمرینی `/exam` پیاده شده، اما استاندارد/اعتبارسنجی رسمی ندارد | بازبینی محتوا و browser QA؛ طراحی/اعتبارسنجی جدا برای ادعای آزمون TÖMER/YDS؛ گواهی رسمی ندارد |
 
 ## ترتیب کاری SRS
 
 1. **P0 gate:** گرفتن محیط/مالک/دسترسی staging و سیاست backup/restore؛ تا آن زمان deploy readiness مسدود است.
-2. **Product spec:** پیش‌نویس [SRS_PRODUCT_SPECIFICATION.md](SRS_PRODUCT_SPECIFICATION.md) آماده است؛ تصمیم‌های باز آن را نهایی کنید.
-3. **Technical design:** فقط پس از تصویب spec و gate؛ ابتدا سازگاری state فعلی `UserVocabSRS` و قواعد حذف/version را تحلیل کنید.
-4. **Implementation:** مرحله‌ای، با migration افزایشی در صورت نیاز و تست‌های موردی؛ فعلاً شروع نشده است.
+2. **Product spec:** تصمیم‌های اصلی در [SRS_PRODUCT_SPECIFICATION.md](SRS_PRODUCT_SPECIFICATION.md) و register ثبت شده‌اند؛ سه تصمیم داده‌ای و تعریف مرز نشست cap هنوز بازند.
+3. **Technical design:** پیش‌نویس در [SRS_TECHNICAL_DESIGN.md](SRS_TECHNICAL_DESIGN.md) آمادهٔ review است؛ تصمیم‌های باز و gate بکاپ پیش از هر تغییر دیتابیس حل/اثبات شوند.
+4. **Implementation:** Adaptive SRS هنوز شروع نشده است؛ پس از gate و تصمیم‌های لازم، مرحله‌ای و با تست‌های موردی اجرا شود. Offline sync در MVP نیست.
 
 ## اقدام نخست پیشنهادی
 
